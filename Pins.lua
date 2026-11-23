@@ -198,7 +198,7 @@ function Pins.RefreshWorld()
         local size = (N.db.pinSize or 14) / math.max(scale, 0.05)
         local api = stitched()
         -- nothing moved since the last draw: leave the pins as they are
-        local sig = table.concat({ tostring(view), floor(w), Pins.zoomGen or 0, tostring(api ~= nil), Pins.rev or 0, N.db.maxSpawn or 0, tostring(N.db.showClassic), tostring(N.db.spawns), N.db.pinSize or 0 }, ":")
+        local sig = table.concat({ tostring(N.db.pinsFar), tostring(view), floor(w), Pins.zoomGen or 0, tostring(api ~= nil), Pins.rev or 0, N.db.maxSpawn or 0, tostring(N.db.showClassic), tostring(N.db.spawns), N.db.pinSize or 0 }, ":")
         local same = sig == Pins.lastSig
         if w and w > 0 and view then
             local zones = {}
@@ -258,7 +258,9 @@ function Pins.RefreshWorld()
                 pin:SetPoint("CENTER", worldOverlay, "TOPLEFT", nx * w, -ny * h)
                 pin:Show()
             end
-            for pass = 1, (same and 0 or 3) do
+            -- zoomed out to a continent or the world the zone box tells you what is where; no icons unless asked for
+            local noPins = far and not N.db.pinsFar
+            for pass = 1, ((same or noPins) and 0 or 3) do
                 for _, mapID in ipairs(zones) do
                     local list = N.Spawns.PinList(mapID)
                     if list then

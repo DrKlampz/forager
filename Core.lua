@@ -16,6 +16,7 @@ N.DEFAULTS = {
     minimapPins = true,      -- pins on the minimap
     scan = true,             -- read the game's own herb and ore dots to learn nodes
     pinSize = 14,
+    pinsFar = false,         -- icons on the world map when zoomed out to a continent or the world
     maxSpawn = 350,          -- most ForeverDB spawn points drawn on the world map at once
     showClassic = true,      -- also show Classic spawn points that nobody has seen in Forever
     pinAlpha = 1,

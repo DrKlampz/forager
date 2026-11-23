@@ -17,6 +17,7 @@ local function Options()
             L.Koff("Pins on the world map", db, "worldMap", redraw),
             L.Koff("Pins on the minimap", db, "minimapPins", redraw),
             L.Slider("Pin size", db, "pinSize", 6, 36, 1, "%d", redraw),
+            L.Koff("Show icons when zoomed out to a continent or the world", db, "pinsFar", redraw),
             L.Koff("Show herb and ore spawn points from ForeverDB.net", db, "spawns", redraw),
             L.Koff("Include Classic spawn points nobody has seen in Forever", db, "showClassic", redraw),
             L.Choice("Most spawn points on the world map", db, "maxSpawn", { { 100, "100" }, { 200, "200" }, { 350, "350" }, { 600, "600" }, { 1000, "1000" } }, redraw),
