@@ -33,6 +33,12 @@ local function createPin(parent, kind)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         local m = N.BY_LABEL[self.node.l]
         GameTooltip:AddLine(self.node.l, 0.5, 0.9, 0.4)
+        if self.node.spawn then
+            GameTooltip:AddLine(self.node.spawn == "seen" and "|cff40ff40Seen by players in WoW Forever|r" or "|cffd0d060Classic spawn point (may differ in Forever)|r", 0.9, 0.9, 0.9)
+            GameTooltip:AddLine("Data from ForeverDB.net", 0.6, 0.6, 0.6)
+            GameTooltip:Show()
+            return
+        end
         local state = N.NodeState(self.node)
         local word = state == "up" and "|cff40ff40seen standing|r" or state == "down" and "|cffff9040gathered or missing lately|r" or "not checked lately"
         GameTooltip:AddLine(word, 0.9, 0.9, 0.9)
@@ -43,7 +49,7 @@ local function createPin(parent, kind)
     pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
     pin:RegisterForClicks("RightButtonUp")
     pin:SetScript("OnClick", function(self)
-        if self.node and self.mapID then
+        if self.node and self.mapID and not self.node.spawn then
             N.Forget(self.mapID, self.node)
             GameTooltip:Hide()
         end
@@ -78,6 +84,7 @@ local function style(pin, node, size)
     else
         pin.icon:SetDesaturated(false)
     end
+    if node.spawn == "classic" then alpha = alpha * 0.6 end
     pin:SetAlpha(alpha)
     pin.next:SetShown(nextNode == node)
     local c = m and m.prof == "M" and { 0.75, 0.75, 0.8 } or { 0.45, 0.85, 0.35 }
@@ -98,7 +105,7 @@ end
 
 function Pins.BuildRoute(mapID, px, py)
     wipe(route)
-    local list = N.ZoneList(mapID)
+    local list = N.Spawns.PinList(mapID)
     if not list then return route end
     local left = {}
     for _, n in ipairs(list) do if wanted(n) then left[#left + 1] = n end end
@@ -177,13 +184,16 @@ function Pins.RefreshWorld()
         if w and w > 0 and view then
             local zones = {}
             if api then
-                for mapID in pairs(N.nodes or {}) do zones[#zones + 1] = mapID end
+                local have = {}
+                for mapID in pairs(N.nodes or {}) do have[mapID] = true end
+                for _, mapID in ipairs(N.Spawns.Zones()) do have[mapID] = true end
+                for mapID in pairs(have) do zones[#zones + 1] = mapID end
             else
                 zones[1] = view
             end
             local placed, MAXPINS = 0, 1500
             for _, mapID in ipairs(zones) do
-                local list = N.ZoneList(mapID)
+                local list = N.Spawns.PinList(mapID)
                 if list then
                     for _, node in ipairs(list) do
                         if placed >= MAXPINS then break end
@@ -241,7 +251,7 @@ function Pins.RefreshMini()
             miniOverlay:SetFrameLevel(Minimap:GetFrameLevel() + 10)
         end
         local p = Scan.Projection()
-        local list = p and N.ZoneList(p.mapID)
+        local list = p and N.Spawns.PinList(p.mapID)
         if list then
             local presence = Scan.ready and Scan.mapID == p.mapID and Scan.IsEnabled() and not Scan.blind
             local reach = p.radius * MINI_RANGE

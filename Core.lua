@@ -11,6 +11,7 @@ N.Trim = Trim
 N.DEFAULTS = {
     worldMap = true,         -- pins on the world map
     minimap = { show = true, angle = 200 },   -- the minimap button
+    spawns = true,           -- herb and ore spawn points from ForeverDB.net
     zoneInfo = true,         -- zone guide box on the world map
     minimapPins = true,      -- pins on the minimap
     scan = true,             -- read the game's own herb and ore dots to learn nodes
@@ -258,6 +259,8 @@ SlashCmdList.FORAGER = function(input)
         if N.UI then N.UI.Toggle() end
     elseif cmd == "scan" then
         if N.Scan then N.Scan.Report() end
+    elseif cmd == "zone" then
+        N.ZoneDebug()
     elseif cmd == "import" then
         N.ImportGatherer(false)
     elseif cmd == "prot" then

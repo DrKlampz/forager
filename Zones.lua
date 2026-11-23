@@ -81,7 +81,7 @@ local box
 local function build()
     if box or not WorldMapFrame then return box end
     box = CreateFrame("Frame", "ForagerZoneInfo", WorldMapFrame, "BackdropTemplate")
-    box:SetFrameStrata("FULLSCREEN_DIALOG")
+    box:SetFrameStrata("TOOLTIP")
     box:SetSize(300, 60)
     box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
     box:SetBackdropColor(0.06, 0.06, 0.08, 0.9)
@@ -110,7 +110,6 @@ local function zoneUnderCursor()
             local id = api.MapAt(u, v)
             if id then return id end
         end
-        return nil
     end
     local view = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
     local sc = WorldMapFrame.ScrollContainer
@@ -124,11 +123,31 @@ local function zoneUnderCursor()
     return view
 end
 
+-- the zone to describe: under the cursor, else the map being viewed, else the one you stand in
+local function pickZone()
+    local ids = { zoneUnderCursor(), WorldMapFrame.GetMapID and WorldMapFrame:GetMapID(), C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player") }
+    for _, id in ipairs(ids) do
+        if id then
+            local name = N.MapName(id)
+            if Z[name] or N.LearnedHere(id) then return id end
+        end
+    end
+    return ids[1]
+end
+function N.ZoneDebug()
+    local api = _G.OpenMapAPI
+    local id = WorldMapFrame and pickZone()
+    local name = id and N.MapName(id)
+    N.Print(("zone box: %s, OpenMap %s, stitched %s, zone %s (%s), guide %s, setting %s, map shown %s"):format(
+        box and "built" or "not built", api and "present" or "absent", tostring(api and api.IsStitched and api.IsStitched()),
+        tostring(id), tostring(name), tostring(name and Z[name] ~= nil), tostring(N.db and N.db.zoneInfo), tostring(WorldMapFrame and WorldMapFrame:IsShown())))
+end
+
 local function refresh()
     if not N.db or not N.db.zoneInfo then if box then box:Hide() end return end
     build()
     if not box then return end
-    local mapID = zoneUnderCursor()
+    local mapID = pickZone()
     local name = mapID and N.MapName(mapID)
     local guide = name and Z[name]
     local learned, count = nil, nil
@@ -145,8 +164,7 @@ local function refresh()
     box.body:SetText(table.concat(lines, "\n"))
     box:SetHeight(box.title:GetStringHeight() + box.body:GetStringHeight() + 18)
     box:ClearAllPoints()
-    local sc = WorldMapFrame.ScrollContainer or WorldMapFrame
-    box:SetPoint("BOTTOMLEFT", sc, "BOTTOMLEFT", 10, 10)
+    box:SetPoint("BOTTOMLEFT", WorldMapFrame, "BOTTOMLEFT", 14, 14)
     box:Show()
 end
 

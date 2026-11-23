@@ -10,3 +10,7 @@ An ore and herb node tracker for WoW Forever.
 
 Minimap button: left-click window, right-click pins on or off, Alt-click options and looks, Shift-click start or end a session.
 `/forager scan` says what the minimap scan is doing.
+
+## Credits
+
+Herb and ore spawn points: Data from ForeverDB.net (https://foreverdb.net). See NOTICE.txt.

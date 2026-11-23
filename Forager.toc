@@ -14,6 +14,8 @@ Core.lua
 Data.lua
 Look.lua
 LookSetup.lua
+Spawns_Data.lua
+Spawns.lua
 Capture.lua
 Scan.lua
 Import.lua
