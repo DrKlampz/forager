@@ -497,7 +497,7 @@ N.AddHook("loaded", function()
     for _, e in ipairs({ "MINIMAP_UPDATE_TRACKING", "MINIMAP_UPDATE_ZOOM", "LOOT_CLOSED", "ZONE_CHANGED_NEW_AREA" }) do pcall(f.RegisterEvent, f, e) end
 end)
 
--- /nodehound scan
+-- /forager scan
 function Scan.Report()
     local P = N.Print
     if not Scan.IsSupported() then P("This client's minimap cannot be read, so the scan is off. Nodes are still learned when you gather.") return end

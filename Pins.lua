@@ -237,7 +237,7 @@ end
 local box
 local function buildBox()
     if box then return box end
-    box = CreateFrame("Button", "NodehoundTracker", UIParent, "BackdropTemplate")
+    box = CreateFrame("Button", "ForagerTracker", UIParent, "BackdropTemplate")
     box:SetSize(210, 44)
     box:SetFrameStrata("MEDIUM")
     box:SetClampedToScreen(true)
@@ -275,7 +275,7 @@ local function buildBox()
     end)
     box:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:AddLine("Nodehound")
+        GameTooltip:AddLine("Forager")
         GameTooltip:AddLine("Click: put a map waypoint on the next node", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Right-click: open the window", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Drag: move this box", 0.6, 0.6, 0.6)

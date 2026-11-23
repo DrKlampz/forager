@@ -1,4 +1,4 @@
-package-as: Nodehound
+package-as: Forager
 
 ignore:
   - README.md

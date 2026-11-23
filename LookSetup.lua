@@ -10,7 +10,7 @@ local function Options()
     return { sections = {
         { id = "learn", title = "Finding nodes", open = true, rows = {
             L.Koff("Learn nodes from the game's own herb and ore dots", db, "scan", scanOpts),
-            L.Note("This needs Find Herbs or Find Minerals switched on (the tracking button next to the minimap). It reads the minimap a few points at a time, never in combat. /nodehound scan says what it is doing. Gathering a node always teaches it, with or without tracking."),
+            L.Note("This needs Find Herbs or Find Minerals switched on (the tracking button next to the minimap). It reads the minimap a few points at a time, never in combat. /forager scan says what it is doing. Gathering a node always teaches it, with or without tracking."),
             L.Choice("A gathered node shows dim for", db, "respawnMinutes", { { 3, "3 minutes" }, { 5, "5 minutes" }, { 10, "10 minutes" }, { 15, "15 minutes" } }, redraw),
         } },
         { id = "maps", title = "Pins", open = true, rows = {
@@ -36,12 +36,12 @@ end
 
 N.WinLook.Setup({
     options = Options,
-    title = "Nodehound",
+    title = "Forager",
     syncDefault = false,
-    media = "Interface\\AddOns\\Nodehound\\Media\\",
-    db = function() return NodehoundDB end,
+    media = "Interface\\AddOns\\Forager\\Media\\",
+    db = function() return ForagerDB end,
     windows = {
-        { id = "main", name = "Main window", global = "NodehoundFrame", strip = "template", defaultOn = true, title = function(f) return f.TitleText end },
-        { id = "tracker", name = "Tracker box", global = "NodehoundTracker", strip = "backdrop", noScale = true },
+        { id = "main", name = "Main window", global = "ForagerFrame", strip = "template", defaultOn = true, title = function(f) return f.TitleText end },
+        { id = "tracker", name = "Tracker box", global = "ForagerTracker", strip = "backdrop", noScale = true },
     },
 })

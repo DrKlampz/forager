@@ -1,12 +1,12 @@
 ## Interface: 16001
-## Title: |cff7fd06fNodehound|r
+## Title: |cff7fd06fForager|r
 ## Notes: Learns where ore and herb nodes are, shows them on the world map and minimap, plans the next node to visit, and keeps a log of what you gather.
 ## Author: David
 ## Version: @project-version@
 ## Category: Professions
 ## IconTexture: Interface\Icons\INV_Ore_Copper_01
-## AddonCompartmentFunc: Nodehound_OnAddonCompartmentClick
-## SavedVariables: NodehoundDB
+## AddonCompartmentFunc: Forager_OnAddonCompartmentClick
+## SavedVariables: ForagerDB
 ## X-License: MIT
 
 IssueLog.lua

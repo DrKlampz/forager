@@ -4,7 +4,7 @@
 -- Read it with /issues, or Ctrl+click an add-on's minimap button. Nothing is sent anywhere.
 local ADDON, NS = ...
 local VERSION = 3
-local DB_GLOBAL = "NodehoundDB"        -- the add-on's SavedVariables table; the log lives inside it
+local DB_GLOBAL = "ForagerDB"        -- the add-on's SavedVariables table; the log lives inside it
 local MAX_ENTRIES = 60
 local MAX_LEN = 500
 
@@ -342,7 +342,7 @@ D.tests[ADDON] = {}
 local function T(name, fn) table.insert(D.tests[ADDON], { name = name, fn = fn }) end
 local function Age(t) if not t or t == 0 then return "never" end return math.floor((time() - t) / 60) .. " min ago" end
 
-local SLASHKEY = { Nodehound = "NODEHOUND" }
+local SLASHKEY = { Forager = "FORAGER" }
 
 T("saved data is loaded", function() return type(_G[DB_GLOBAL]) == "table" end)
 T("version is set", function() return (version ~= nil and version ~= ""), tostring(version) end)
@@ -367,7 +367,7 @@ T("no blocked actions logged", function()
 end)
 
 local S = {}
-S.Nodehound = function()
+S.Forager = function()
     T("minimap probe API exists", function() return Minimap ~= nil and type(Minimap.UpdateMouseoverAtPoint) == "function" and C_TooltipInfo ~= nil and type(C_TooltipInfo.GetMinimapMouseover) == "function" end)
     T("error reporter exists", function() return type(NS.ReportError) == "function" end)
 end

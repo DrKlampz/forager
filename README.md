@@ -1,4 +1,4 @@
-# Nodehound
+# Forager
 
 An ore and herb node tracker for WoW Forever.
 
@@ -9,4 +9,4 @@ An ore and herb node tracker for WoW Forever.
 - Same customizable look as the rest of the add-ons (Alt-click the minimap button).
 
 Minimap button: left-click window, right-click pins on or off, Alt-click options and looks, Shift-click start or end a session.
-`/nodehound scan` says what the minimap scan is doing.
+`/forager scan` says what the minimap scan is doing.

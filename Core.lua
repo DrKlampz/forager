@@ -1,4 +1,4 @@
--- Nodehound: learns where ore and herb nodes are, shows them on the world map and minimap, and logs what you gather.
+-- Forager: learns where ore and herb nodes are, shows them on the world map and minimap, and logs what you gather.
 -- Core.lua holds settings, shared helpers, the node store, events and the slash command.
 local ADDON_NAME, N = ...
 N.name = ADDON_NAME
@@ -28,7 +28,7 @@ N.DEFAULTS = {
     debug = false,
 }
 
-N.nodes = nil   -- NodehoundDB.nodes: [mapID] = list of { l = label, x, y, seen, n, up, upAt }
+N.nodes = nil   -- ForagerDB.nodes: [mapID] = list of { l = label, x, y, seen, n, up, upAt }
 
 local function Merge(dst, src)
     for k, v in pairs(src) do
@@ -42,12 +42,12 @@ local function Merge(dst, src)
     return dst
 end
 
-function N.Print(msg) print("|cff7fd06fNodehound:|r " .. tostring(msg)) end
+function N.Print(msg) print("|cff7fd06fForager:|r " .. tostring(msg)) end
 local Print = N.Print
 
 function N.Debug(msg)
     if not (N.db and N.db.debug) then return end
-    print("|cff888888Nodehound debug:|r " .. tostring(msg))
+    print("|cff888888Forager debug:|r " .. tostring(msg))
 end
 
 local reported = {}
@@ -63,7 +63,7 @@ function N.AddHook(name, fn) hooks[name] = hooks[name] or {}; table.insert(hooks
 function N.Fire(name, ...)
     for _, fn in ipairs(hooks[name] or {}) do
         local ok, err = pcall(fn, ...)
-        if not ok then N.ReportError("Nodehound (" .. name .. ")", err) end
+        if not ok then N.ReportError("Forager (" .. name .. ")", err) end
     end
 end
 local frame = CreateFrame("Frame")
@@ -75,16 +75,16 @@ end
 frame:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" then
         if (...) ~= ADDON_NAME then return end
-        NodehoundDB = NodehoundDB or {}
-        N.db = Merge(NodehoundDB, N.DEFAULTS)
-        NodehoundDB.nodes = NodehoundDB.nodes or {}
-        N.nodes = NodehoundDB.nodes
+        ForagerDB = ForagerDB or {}
+        N.db = Merge(ForagerDB, N.DEFAULTS)
+        ForagerDB.nodes = ForagerDB.nodes or {}
+        N.nodes = ForagerDB.nodes
         N.Fire("loaded")
         return
     end
     for _, fn in ipairs(handlers[event] or {}) do
         local ok, err = pcall(fn, event, ...)
-        if not ok then N.ReportError("Nodehound (" .. event .. ")", err) end
+        if not ok then N.ReportError("Forager (" .. event .. ")", err) end
     end
 end)
 frame:RegisterEvent("ADDON_LOADED")
@@ -248,9 +248,9 @@ function N.FormatMoney(copper)
     return ("%dc"):format(copper)
 end
 
-SLASH_NODEHOUND1 = "/nodehound"
-SLASH_NODEHOUND2 = "/nh"
-SlashCmdList.NODEHOUND = function(input)
+SLASH_FORAGER1 = "/forager"
+SLASH_FORAGER2 = "/fg"
+SlashCmdList.FORAGER = function(input)
     local cmd, rest = Trim(input):match("^(%S*)%s*(.-)$")
     cmd = cmd:lower()
     if cmd == "" or cmd == "show" then
@@ -266,9 +266,9 @@ SlashCmdList.NODEHOUND = function(input)
         if v == "on" then N.db.debug = true elseif v == "off" then N.db.debug = false else N.db.debug = not N.db.debug end
         Print("Debug " .. (N.db.debug and "on." or "off."))
     else
-        Print("/nodehound - open the window")
-        Print("/nodehound scan - what the minimap scan is doing and why")
-        Print("/nodehound minimap - show or hide the minimap button")
-        Print("/nodehound debug [on|off]")
+        Print("/forager - open the window")
+        Print("/forager scan - what the minimap scan is doing and why")
+        Print("/forager minimap - show or hide the minimap button")
+        Print("/forager debug [on|off]")
     end
 end

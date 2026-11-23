@@ -1,4 +1,4 @@
--- Nodehound window: Nodes (what is known and what to show) and Sessions (what you gathered). Plain frames, no libraries.
+-- Forager window: Nodes (what is known and what to show) and Sessions (what you gathered). Plain frames, no libraries.
 local ADDON_NAME, N = ...
 local UI = {}
 N.UI = UI
@@ -102,7 +102,7 @@ end
 
 local function Build()
     if frame then return end
-    frame = CreateFrame("Frame", "NodehoundFrame", UIParent, "BasicFrameTemplateWithInset")
+    frame = CreateFrame("Frame", "ForagerFrame", UIParent, "BasicFrameTemplateWithInset")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
     frame:SetSize(470, 470)
@@ -114,8 +114,8 @@ local function Build()
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame:SetClampedToScreen(true)
-    if frame.TitleText then frame.TitleText:SetText("|cff7fd06fNodehound|r") end
-    if UISpecialFrames then table.insert(UISpecialFrames, "NodehoundFrame") end
+    if frame.TitleText then frame.TitleText:SetText("|cff7fd06fForager|r") end
+    if UISpecialFrames then table.insert(UISpecialFrames, "ForagerFrame") end
 
     frame.tabNodes = Button(frame, "Nodes", 90, function() tab = "nodes" frame.scroll:SetVerticalScroll(0) Fill() end)
     frame.tabNodes:SetPoint("TOPLEFT", 14, -30)
@@ -129,7 +129,7 @@ local function Build()
     frame.sub:SetPoint("TOPLEFT", 16, -80)
     frame.sub:SetWidth(430) frame.sub:SetJustifyH("LEFT")
 
-    frame.scroll = CreateFrame("ScrollFrame", "NodehoundScroll", frame, "FauxScrollFrameTemplate")
+    frame.scroll = CreateFrame("ScrollFrame", "ForagerScroll", frame, "FauxScrollFrameTemplate")
     frame.scroll:SetPoint("TOPLEFT", 12, -100)
     frame.scroll:SetSize(420, ROWS * ROW_H)
     frame.scroll:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, ROW_H, Fill) end)
@@ -245,7 +245,7 @@ local function DragUpdate()
 end
 local function MakeMinimap()
     if btn or not Minimap or not N.db.minimap.show then return end
-    btn = CreateFrame("Button", "NodehoundMinimapButton", Minimap)
+    btn = CreateFrame("Button", "ForagerMinimapButton", Minimap)
     btn:SetSize(31, 31)
     btn:SetFrameStrata("HIGH")
     btn:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 8)
@@ -284,7 +284,7 @@ local function MakeMinimap()
     btn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         local total = N.CountNodes()
-        GameTooltip:AddLine("|cff7fd06fNodehound|r  " .. total .. " nodes known")
+        GameTooltip:AddLine("|cff7fd06fForager|r  " .. total .. " nodes known")
         GameTooltip:AddLine("Left-click: window", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Right-click: pins on or off", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Alt-click: options and looks", 0.9, 0.9, 0.9)
@@ -305,4 +305,4 @@ function UI.UpdateMinimap()
 end
 N.AddHook("loaded", function() N.On("PLAYER_LOGIN", MakeMinimap) end)
 
-function Nodehound_OnAddonCompartmentClick() UI.Toggle() end
+function Forager_OnAddonCompartmentClick() UI.Toggle() end

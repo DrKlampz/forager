@@ -1,4 +1,4 @@
--- Nodehound data: the ores and herbs it knows, and how a name on the minimap becomes one of them.
+-- Forager data: the ores and herbs it knows, and how a name on the minimap becomes one of them.
 local ADDON_NAME, N = ...
 
 -- label is the word a node's name contains ("Copper Vein" -> Copper). The longest label that fits wins,
