@@ -199,9 +199,14 @@ function Pins.RefreshWorld()
             end
             -- pins, in three passes (your nodes, then spawn points players saw in Forever, then Classic ones); a spawn
             -- point is skipped when another pin already sits in its patch of the map, so a zoomed-out map stays readable
-            local taken, placed, spawnPins, MAXSPAWN = {}, 0, 0, N.db.maxSpawn or 350
+            -- zoomed out to a continent or the world, the spawn points thin out further and the pins shrink
+            local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(view)
+            local far = info and info.mapType and info.mapType <= 2
+            Pins.sizeFactor = far and 0.75 or 1
+            if far then size = size * 0.75 end
+            local taken, placed, spawnPins, MAXSPAWN = {}, 0, 0, far and math.floor((N.db.maxSpawn or 350) / 3) or (N.db.maxSpawn or 350)
             if same then used.world = Pins.lastUsed or 0 end
-            local cell = size * 1.15
+            local cell = size * (far and 3.2 or 1.15)
             -- only what is inside the part of the canvas you can see (so the cap is spent on what you look at)
             local sc = WorldMapFrame.ScrollContainer
             local cs, ss = c:GetEffectiveScale(), sc:GetEffectiveScale()
@@ -439,7 +444,7 @@ N.AddHook("loaded", function()
         if sc ~= Pins.curScale then
             Pins.curScale = sc
             -- while zooming: keep every pin the same size on screen, nothing else changes
-            local size = (N.db.pinSize or 14) / math.max(sc, 0.05)
+            local size = (N.db.pinSize or 14) * (Pins.sizeFactor or 1) / math.max(sc, 0.05)
             for i = 1, used.world do
                 local pin = pool.world[i]
                 if pin then pin:SetSize(size, size) end
