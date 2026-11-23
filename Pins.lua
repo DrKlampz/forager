@@ -105,8 +105,20 @@ local function style(pin, node, size)
     pin.ring:SetColorTexture(c[1], c[2], c[3], 1)
 end
 
+-- a node shows when it isn't hidden and you have the profession for it; with neither profession nothing shows
 local function visible(node)
-    return not N.db.hidden[node.l]
+    if N.db.hidden[node.l] then return false end
+    if N.db.needProf then
+        local have = N.Professions()
+        if have then
+            local m = N.BY_LABEL[node.l]
+            local prof = node.prof or (m and m.prof)
+            if prof == "M" then return have.M end
+            if prof == "H" then return have.H end
+            return have.M or have.H
+        end
+    end
+    return true
 end
 
 ---------------------------------------------------------------------------
@@ -198,7 +210,7 @@ function Pins.RefreshWorld()
         local size = (N.db.pinSize or 14) / math.max(scale, 0.05)
         local api = stitched()
         -- nothing moved since the last draw: leave the pins as they are
-        local sig = table.concat({ tostring(N.db.pinsFar), tostring(view), floor(w), Pins.zoomGen or 0, tostring(api ~= nil), Pins.rev or 0, N.db.maxSpawn or 0, tostring(N.db.showClassic), tostring(N.db.spawns), N.db.pinSize or 0 }, ":")
+        local sig = table.concat({ tostring(N.db.needProf), tostring(N.db.pinsFar), tostring(view), floor(w), Pins.zoomGen or 0, tostring(api ~= nil), Pins.rev or 0, N.db.maxSpawn or 0, tostring(N.db.showClassic), tostring(N.db.spawns), N.db.pinSize or 0 }, ":")
         local same = sig == Pins.lastSig
         if w and w > 0 and view then
             local zones = {}
@@ -503,6 +515,11 @@ N.AddHook("loaded", function()
         end
         Pins.RefreshAll()
     end)
+    for _, ev in ipairs({ "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "SPELLS_CHANGED", "PLAYER_LOGIN" }) do
+        pcall(function()
+            N.On(ev, function() N.Professions(true) Pins.rev = (Pins.rev or 0) + 1 Pins.RefreshMini() if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end end)
+        end)
+    end
     N.AddHook("nodesChanged", function() Pins.rev = (Pins.rev or 0) + 1 Pins.RefreshMini() if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end end)
     N.AddHook("session", function() Pins.UpdateTracker() end)
     N.AddHook("scan", function() Pins.RefreshMini() end)

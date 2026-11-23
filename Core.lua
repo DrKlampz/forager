@@ -12,6 +12,7 @@ N.DEFAULTS = {
     worldMap = true,         -- pins on the world map
     minimap = { show = true, angle = 200 },   -- the minimap button
     spawns = true,           -- herb and ore spawn points from ForeverDB.net
+    needProf = true,         -- only show herbs / ore for the professions this character has
     zoneInfo = true,         -- zone guide box on the world map
     minimapPins = true,      -- pins on the minimap
     scan = true,             -- read the game's own herb and ore dots to learn nodes
@@ -106,6 +107,45 @@ function N.GetCVar(name)
         local v = getter(name)
         if not IsSecret(v) then return v end
     end
+end
+
+-- Which gathering professions this character has: { M = mining, H = herbalism }. nil when the game will not say, in which
+-- case nothing is hidden. Checked from the professions list, the skill lines and the gathering spells, and kept a few seconds.
+local HERB_SPELLS, MINE_SPELLS = { 2366, 2368, 3570, 11993, 28695, 2383 }, { 2575, 2576, 3564, 10248, 29354, 2580 }
+local function knowsAny(ids)
+    for _, id in ipairs(ids) do
+        local k = (C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(id))
+            or (IsSpellKnown and IsSpellKnown(id)) or (IsPlayerSpell and IsPlayerSpell(id))
+        if k then return true end
+    end
+    return false
+end
+local profCache, profAt = nil, -100
+function N.Professions(force)
+    local now = GetTime()
+    if profCache and not force and now - profAt < 5 then return profCache end
+    local M, H, saw = false, false, false
+    if GetNumSkillLines and GetSkillLineInfo then
+        local okc, n = pcall(GetNumSkillLines)
+        if okc and type(n) == "number" and n > 0 then
+            saw = true
+            for i = 1, n do
+                local ok, name, isHeader = pcall(GetSkillLineInfo, i)
+                if ok and name and not isHeader and not IsSecret(name) then
+                    local low = tostring(name):lower()
+                    if low == "mining" then M = true elseif low == "herbalism" then H = true end
+                end
+            end
+        end
+    end
+    if knowsAny(MINE_SPELLS) then M, saw = true, true end
+    if knowsAny(HERB_SPELLS) then H, saw = true, true end
+    if not saw and not (C_SpellBook and C_SpellBook.IsSpellKnown) and not IsSpellKnown and not IsPlayerSpell then
+        profCache = nil
+        return nil
+    end
+    profCache, profAt = { M = M, H = H }, now
+    return profCache
 end
 
 function N.PlayerPosition()
