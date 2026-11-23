@@ -72,10 +72,23 @@ local function release(kind)
     for i = used[kind] + 1, #pool[kind] do pool[kind][i]:Hide() end
 end
 
+-- size a pin and keep its ring and highlight in proportion (fixed offsets would balloon when the canvas is zoomed in)
+local function setPinSize(pin, size)
+    pin:SetSize(size, size)
+    local r, n = size * 0.1, size * 0.3
+    pin.ring:ClearAllPoints()
+    pin.ring:SetPoint("TOPLEFT", -r, r)
+    pin.ring:SetPoint("BOTTOMRIGHT", r, -r)
+    pin.next:ClearAllPoints()
+    pin.next:SetPoint("TOPLEFT", -n, n)
+    pin.next:SetPoint("BOTTOMRIGHT", n, -n)
+end
+Pins.SetPinSize = setPinSize
+
 local function style(pin, node, size)
     local m = N.BY_LABEL[node.l]
     pin.node = node
-    pin:SetSize(size, size)
+    setPinSize(pin, size)
     pin.icon:SetTexture(m and N.ItemIcon(m.item) or 134400)
     local state = N.NodeState(node)
     local alpha = N.db.pinAlpha or 1
@@ -447,7 +460,7 @@ N.AddHook("loaded", function()
             local size = (N.db.pinSize or 14) * (Pins.sizeFactor or 1) / math.max(sc, 0.05)
             for i = 1, used.world do
                 local pin = pool.world[i]
-                if pin then pin:SetSize(size, size) end
+                if pin then setPinSize(pin, size) end
             end
             Pins.settleAt = GetTime() + 0.35
         elseif Pins.settleAt and GetTime() >= Pins.settleAt then
