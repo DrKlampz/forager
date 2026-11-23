@@ -258,6 +258,8 @@ SlashCmdList.FORAGER = function(input)
         if N.UI then N.UI.Toggle() end
     elseif cmd == "scan" then
         if N.Scan then N.Scan.Report() end
+    elseif cmd == "import" then
+        N.ImportGatherer(false)
     elseif cmd == "prot" then
         -- which of the window's parts the game treats as protected (these cannot be hidden in combat)
         local f = _G.ForagerFrame
