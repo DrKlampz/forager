@@ -339,7 +339,7 @@ function Pins.RefreshMini()
         if list then
             local presence = Scan.ready and Scan.mapID == p.mapID and Scan.IsEnabled() and not Scan.blind
             local reach = p.radius * MINI_RANGE
-            local size = N.db.pinSize or 18
+            local size = N.db.miniPinSize or 14
             for _, node in ipairs(list) do
                 if visible(node) and not (node.spawn == "classic" and N.db.showClassic == false) then
                     local ux, uy, dist = Scan.Project(p, node.x, node.y)

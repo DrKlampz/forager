@@ -16,7 +16,8 @@ local function Options()
         { id = "maps", title = "Pins", open = true, rows = {
             L.Koff("Pins on the world map", db, "worldMap", redraw),
             L.Koff("Pins on the minimap", db, "minimapPins", redraw),
-            L.Slider("Pin size", db, "pinSize", 6, 36, 1, "%d", redraw),
+            L.Slider("World map icon size", db, "pinSize", 4, 40, 1, "%d", redraw),
+            L.Slider("Minimap icon size", db, "miniPinSize", 4, 40, 1, "%d", redraw),
             L.Koff("Show icons when zoomed out to a continent or the world", db, "pinsFar", redraw),
             L.Koff("Only show herbs and ore for the professions this character has", db, "needProf", redraw),
             L.Koff("Show herb and ore spawn points from ForeverDB.net", db, "spawns", redraw),
