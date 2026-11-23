@@ -1,0 +1,360 @@
+-- Pins: node icons on the world map and the minimap, the route to the next node, and the small tracker box.
+local ADDON_NAME, N = ...
+local Pins = {}
+N.Pins = Pins
+local Scan = N.Scan
+
+local MINI_RANGE = 0.96          -- share of the minimap radius where pins still show
+local pool = { world = {}, mini = {} }
+local used = { world = 0, mini = 0 }
+local worldOverlay, miniOverlay
+local lines, usedLines = {}, 0
+local nextNode
+
+local function createPin(parent, kind)
+    local pin = CreateFrame("Button", nil, parent)
+    pin:SetFrameStrata(kind == "world" and "HIGH" or "MEDIUM")
+    pin.icon = pin:CreateTexture(nil, "ARTWORK")
+    pin.icon:SetAllPoints()
+    pin.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    pin.ring = pin:CreateTexture(nil, "OVERLAY")
+    pin.ring:SetPoint("TOPLEFT", -2, 2)
+    pin.ring:SetPoint("BOTTOMRIGHT", 2, -2)
+    pin.ring:SetColorTexture(0, 0, 0, 1)
+    pin.ring:SetDrawLayer("BACKGROUND")
+    pin.next = pin:CreateTexture(nil, "OVERLAY")
+    pin.next:SetPoint("TOPLEFT", -5, 5)
+    pin.next:SetPoint("BOTTOMRIGHT", 5, -5)
+    pin.next:SetTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+    pin.next:SetBlendMode("ADD")
+    pin.next:Hide()
+    pin:SetScript("OnEnter", function(self)
+        if not self.node then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local m = N.BY_LABEL[self.node.l]
+        GameTooltip:AddLine(self.node.l, 0.5, 0.9, 0.4)
+        local state = N.NodeState(self.node)
+        local word = state == "up" and "|cff40ff40seen standing|r" or state == "down" and "|cffff9040gathered or missing lately|r" or "not checked lately"
+        GameTooltip:AddLine(word, 0.9, 0.9, 0.9)
+        if self.node.seen then GameTooltip:AddLine("Last seen " .. N.Ago(self.node.seen), 0.6, 0.6, 0.6) end
+        GameTooltip:AddLine("Right-click: forget this node", 0.6, 0.6, 0.6)
+        GameTooltip:Show()
+    end)
+    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pin:RegisterForClicks("RightButtonUp")
+    pin:SetScript("OnClick", function(self)
+        if self.node and self.mapID then
+            N.Forget(self.mapID, self.node)
+            GameTooltip:Hide()
+        end
+    end)
+    return pin
+end
+
+local function acquire(kind, parent)
+    used[kind] = used[kind] + 1
+    local pin = pool[kind][used[kind]]
+    if not pin then
+        pin = createPin(parent, kind)
+        pool[kind][used[kind]] = pin
+    end
+    return pin
+end
+
+local function release(kind)
+    for i = used[kind] + 1, #pool[kind] do pool[kind][i]:Hide() end
+end
+
+local function style(pin, node, size)
+    local m = N.BY_LABEL[node.l]
+    pin.node = node
+    pin:SetSize(size, size)
+    pin.icon:SetTexture(m and N.ItemIcon(m.item) or 134400)
+    local state = N.NodeState(node)
+    local alpha = N.db.pinAlpha or 1
+    if state == "down" and N.db.fadeDown then
+        alpha = alpha * 0.35
+        pin.icon:SetDesaturated(true)
+    else
+        pin.icon:SetDesaturated(false)
+    end
+    pin:SetAlpha(alpha)
+    pin.next:SetShown(nextNode == node)
+    local c = m and m.prof == "M" and { 0.75, 0.75, 0.8 } or { 0.45, 0.85, 0.35 }
+    pin.ring:SetColorTexture(c[1], c[2], c[3], 1)
+end
+
+local function visible(node)
+    return not N.db.hidden[node.l]
+end
+
+---------------------------------------------------------------------------
+-- Route: nearest-neighbour from where you stand through nodes believed up
+---------------------------------------------------------------------------
+local route = {}
+local function wanted(node)
+    return visible(node) and N.NodeState(node) ~= "down"
+end
+
+function Pins.BuildRoute(mapID, px, py)
+    wipe(route)
+    local list = N.ZoneList(mapID)
+    if not list then return route end
+    local left = {}
+    for _, n in ipairs(list) do if wanted(n) then left[#left + 1] = n end end
+    local cx, cy = px, py
+    for _ = 1, 12 do
+        local best, bi, bd
+        for i, n in ipairs(left) do
+            local d = N.Yards(mapID, cx, cy, n.x, n.y)
+            if not bd or d < bd then best, bi, bd = n, i, d end
+        end
+        if not best then break end
+        route[#route + 1] = best
+        table.remove(left, bi)
+        cx, cy = best.x, best.y
+    end
+    return route
+end
+Pins.route = route
+
+local function acquireLine(parent)
+    usedLines = usedLines + 1
+    local l = lines[usedLines]
+    if not l then
+        l = parent:CreateLine(nil, "OVERLAY")
+        l:SetThickness(2)
+        l:SetColorTexture(1, 0.85, 0.2, 0.7)
+        lines[usedLines] = l
+    end
+    l:Show()
+    return l
+end
+
+---------------------------------------------------------------------------
+-- World map
+---------------------------------------------------------------------------
+local function canvas()
+    if not WorldMapFrame or not WorldMapFrame.ScrollContainer then return nil end
+    return WorldMapFrame.ScrollContainer.Child or WorldMapFrame.ScrollContainer
+end
+
+local function ensureWorld()
+    local c = canvas()
+    if not c then return end
+    if worldOverlay and worldOverlay:GetParent() == c then return end
+    if not worldOverlay then worldOverlay = CreateFrame("Frame", nil, c) else worldOverlay:SetParent(c) worldOverlay:ClearAllPoints() end
+    worldOverlay:SetAllPoints(c)
+    worldOverlay:SetFrameLevel(c:GetFrameLevel() + 50)
+    worldOverlay:SetFrameStrata("HIGH")
+end
+
+function Pins.RefreshWorld()
+    ensureWorld()
+    usedLines = 0
+    used.world = 0
+    if worldOverlay and WorldMapFrame and WorldMapFrame:IsShown() and N.db.worldMap then
+        local mapID = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
+        local list = mapID and N.ZoneList(mapID)
+        local c = canvas()
+        local w, h = c:GetWidth(), c:GetHeight()
+        if list and w and w > 0 then
+            -- the canvas is scaled with the map, so the pins are sized against that
+            local scale = (WorldMapFrame.ScrollContainer.GetCanvasScale and WorldMapFrame.ScrollContainer:GetCanvasScale()) or 1
+            local size = (N.db.pinSize or 18) / math.max(scale, 0.2)
+            for _, node in ipairs(list) do
+                if visible(node) then
+                    local pin = acquire("world", worldOverlay)
+                    pin:SetParent(worldOverlay)
+                    style(pin, node, size)
+                    pin.mapID = mapID
+                    pin:ClearAllPoints()
+                    pin:SetPoint("CENTER", worldOverlay, "TOPLEFT", node.x * w, -node.y * h)
+                    pin:Show()
+                end
+            end
+            -- the route, from the player through the next nodes
+            local pm, px, py = N.PlayerPosition()
+            if N.db.route and N.db.routeLines and pm == mapID and #route > 0 then
+                local prevX, prevY = px * w, -py * h
+                for _, node in ipairs(route) do
+                    local l = acquireLine(worldOverlay)
+                    l:SetStartPoint("TOPLEFT", worldOverlay, prevX, prevY)
+                    prevX, prevY = node.x * w, -node.y * h
+                    l:SetEndPoint("TOPLEFT", worldOverlay, prevX, prevY)
+                end
+            end
+        end
+    end
+    release("world")
+    for i = usedLines + 1, #lines do lines[i]:Hide() end
+end
+
+---------------------------------------------------------------------------
+-- Minimap
+---------------------------------------------------------------------------
+function Pins.RefreshMini()
+    used.mini = 0
+    if Minimap and N.db.minimapPins then
+        if not miniOverlay then
+            miniOverlay = CreateFrame("Frame", nil, Minimap)
+            miniOverlay:SetAllPoints(Minimap)
+            miniOverlay:SetFrameLevel(Minimap:GetFrameLevel() + 10)
+        end
+        local p = Scan.Projection()
+        local list = p and N.ZoneList(p.mapID)
+        if list then
+            local presence = Scan.ready and Scan.mapID == p.mapID and Scan.IsEnabled() and not Scan.blind
+            local reach = p.radius * MINI_RANGE
+            local size = N.db.pinSize or 18
+            for _, node in ipairs(list) do
+                if visible(node) then
+                    local ux, uy, dist = Scan.Project(p, node.x, node.y)
+                    if dist <= reach then
+                        local state = N.NodeState(node)
+                        -- the game already draws a dot on a node that is up, so the scan's word is enough
+                        if not (presence and state == "up") then
+                            local pin = acquire("mini", miniOverlay)
+                            pin:SetParent(miniOverlay)
+                            style(pin, node, size)
+                            pin.mapID = p.mapID
+                            pin:ClearAllPoints()
+                            pin:SetPoint("CENTER", miniOverlay, "CENTER", ux, uy)
+                            pin:EnableMouse(false)
+                            pin:Show()
+                        end
+                    end
+                end
+            end
+        end
+    end
+    release("mini")
+end
+
+---------------------------------------------------------------------------
+-- The tracker box: next node, how far, which way, and the session so far
+---------------------------------------------------------------------------
+local box
+local function buildBox()
+    if box then return box end
+    box = CreateFrame("Button", "NodehoundTracker", UIParent, "BackdropTemplate")
+    box:SetSize(210, 44)
+    box:SetFrameStrata("MEDIUM")
+    box:SetClampedToScreen(true)
+    box:SetMovable(true)
+    box:EnableMouse(true)
+    box:RegisterForDrag("LeftButton")
+    box:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    box:SetBackdropColor(0.06, 0.06, 0.08, 0.85)
+    box:SetBackdropBorderColor(0.26, 0.26, 0.31, 1)
+    box.icon = box:CreateTexture(nil, "ARTWORK")
+    box.icon:SetSize(28, 28)
+    box.icon:SetPoint("LEFT", 8, 0)
+    box.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    box.line1 = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    box.line1:SetPoint("TOPLEFT", box.icon, "TOPRIGHT", 8, 0)
+    box.line1:SetJustifyH("LEFT")
+    box.line2 = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    box.line2:SetPoint("TOPLEFT", box.line1, "BOTTOMLEFT", 0, -2)
+    box.line2:SetJustifyH("LEFT")
+    box:SetScript("OnDragStart", function(self) if not N.db.trackerLock then self:StartMoving() end end)
+    box:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local pt, _, rel, x, y = self:GetPoint()
+        N.db.trackerPos = { pt, rel, x, y }
+    end)
+    box:SetScript("OnClick", function(self, b)
+        if b == "RightButton" then if N.UI then N.UI.Toggle() end return end
+        -- put a map waypoint on the next node, when the game supports it
+        local mapID = self.mapID
+        if nextNode and mapID and C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates then
+            C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(mapID, nextNode.x, nextNode.y))
+            if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
+        end
+    end)
+    box:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Nodehound")
+        GameTooltip:AddLine("Click: put a map waypoint on the next node", 0.9, 0.9, 0.9)
+        GameTooltip:AddLine("Right-click: open the window", 0.9, 0.9, 0.9)
+        GameTooltip:AddLine("Drag: move this box", 0.6, 0.6, 0.6)
+        GameTooltip:Show()
+    end)
+    box:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local pos = N.db.trackerPos
+    box:ClearAllPoints()
+    if pos and pos[1] then box:SetPoint(pos[1], UIParent, pos[2] or pos[1], pos[3] or 0, pos[4] or 0)
+    else box:SetPoint("TOP", UIParent, "TOP", 0, -140) end
+    if N.WinLook then N.WinLook.Attach("tracker", box) end
+    return box
+end
+
+function Pins.UpdateTracker()
+    if not N.db.tracker then if box then box:Hide() end return end
+    buildBox()
+    local mapID, px, py = N.PlayerPosition()
+    local s = N.Session.Current()
+    -- hide when there is nothing to say
+    if not mapID then box:Hide() return end
+    Pins.BuildRoute(mapID, px, py)
+    nextNode = route[1]
+    box.mapID = mapID
+    if nextNode and N.db.route then
+        local m = N.BY_LABEL[nextNode.l]
+        box.icon:SetTexture(m and N.ItemIcon(m.item) or 134400)
+        local d = N.Yards(mapID, px, py, nextNode.x, nextNode.y)
+        local dir = N.Compass(mapID, px, py, nextNode.x, nextNode.y)
+        box.line1:SetText(("%s  |cffffd140%d yds %s|r"):format(nextNode.l, d, dir))
+    else
+        box.icon:SetTexture(N.ItemIcon(2770))
+        box.line1:SetText(N.db.route and "No nodes learned here yet" or "Gathering log")
+    end
+    if s then
+        local ore, herb = N.Session.Count(s)
+        local worth = N.Session.Value(s)
+        box.line2:SetText(("Session %s: %d ore, %d herbs, %s"):format(N.FormatTime(time() - s.start), ore, herb, N.FormatMoney(worth)))
+    else
+        box.line2:SetText(("%d nodes known in this zone"):format(N.ZoneList(mapID) and #N.ZoneList(mapID) or 0))
+    end
+    box:Show()
+end
+
+---------------------------------------------------------------------------
+-- Driver
+---------------------------------------------------------------------------
+function Pins.RefreshAll()
+    Pins.UpdateTracker()
+    Pins.RefreshWorld()
+    Pins.RefreshMini()
+end
+
+N.AddHook("loaded", function()
+    local driver = CreateFrame("Frame")
+    local t, t2 = 0, 0
+    driver:SetScript("OnUpdate", function(_, dt)
+        t, t2 = t + dt, t2 + dt
+        if t >= 0.2 then
+            t = 0
+            Pins.RefreshMini()
+        end
+        if t2 >= 1 then
+            t2 = 0
+            Pins.UpdateTracker()
+            if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end
+        end
+    end)
+    N.On("PLAYER_ENTERING_WORLD", function()
+        if not WorldMapFrame and C_AddOns and C_AddOns.LoadAddOn then pcall(C_AddOns.LoadAddOn, "Blizzard_WorldMap") end
+        ensureWorld()
+        if WorldMapFrame and not Pins.hooked then
+            Pins.hooked = true
+            WorldMapFrame:HookScript("OnShow", Pins.RefreshWorld)
+            pcall(hooksecurefunc, WorldMapFrame, "OnMapChanged", function() Pins.RefreshWorld() end)
+        end
+        Pins.RefreshAll()
+    end)
+    N.AddHook("nodesChanged", function() Pins.RefreshMini() if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end end)
+    N.AddHook("session", function() Pins.UpdateTracker() end)
+    N.AddHook("scan", function() Pins.RefreshMini() end)
+end)

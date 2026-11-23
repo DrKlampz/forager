@@ -1,0 +1,4 @@
+package-as: Nodehound
+
+ignore:
+  - README.md
