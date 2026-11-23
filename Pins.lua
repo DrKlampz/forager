@@ -3,6 +3,7 @@ local ADDON_NAME, N = ...
 local Pins = {}
 N.Pins = Pins
 local Scan = N.Scan
+local floor = math.floor
 
 local MINI_RANGE = 0.96          -- share of the minimap radius where pins still show
 local pool = { world = {}, mini = {} }
@@ -178,9 +179,14 @@ function Pins.RefreshWorld()
         local view = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
         local c = canvas()
         local w, h = c:GetWidth(), c:GetHeight()
-        local scale = (WorldMapFrame.ScrollContainer.GetCanvasScale and WorldMapFrame.ScrollContainer:GetCanvasScale()) or 1
-        local size = (N.db.pinSize or 18) / math.max(scale, 0.2)
+        -- pins are children of the canvas, so they are scaled with it: size them against what is really on screen
+        local scale = worldOverlay:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        if not scale or scale <= 0 then scale = 1 end
+        local size = (N.db.pinSize or 18) / math.max(scale, 0.05)
         local api = stitched()
+        -- nothing moved since the last draw: leave the pins as they are
+        local sig = table.concat({ tostring(view), floor(w), floor(scale * 1000), tostring(api ~= nil), Pins.rev or 0 }, ":")
+        local same = sig == Pins.lastSig
         if w and w > 0 and view then
             local zones = {}
             if api then
@@ -191,29 +197,48 @@ function Pins.RefreshWorld()
             else
                 zones[1] = view
             end
-            local placed, MAXPINS = 0, 1500
-            for _, mapID in ipairs(zones) do
-                local list = N.Spawns.PinList(mapID)
-                if list then
-                    for _, node in ipairs(list) do
-                        if placed >= MAXPINS then break end
-                        if visible(node) then
-                            local nx, ny = node.x, node.y
-                            if api then nx, ny = toCanvas(api, view, mapID, node.x, node.y) end
-                            if nx then
-                                placed = placed + 1
-                                local pin = acquire("world", worldOverlay)
-                                pin:SetParent(worldOverlay)
-                                style(pin, node, size)
-                                pin.mapID = mapID
-                                pin:ClearAllPoints()
-                                pin:SetPoint("CENTER", worldOverlay, "TOPLEFT", nx * w, -ny * h)
-                                pin:Show()
-                            end
+            -- pins, in three passes (your nodes, then spawn points players saw in Forever, then Classic ones); a spawn
+            -- point is skipped when another pin already sits in its patch of the map, so a zoomed-out map stays readable
+            local taken, placed, spawnPins, MAXSPAWN = {}, 0, 0, 350
+            if same then used.world = Pins.lastUsed or 0 end
+            local cell = size * 1.15
+            local function place(mapID, node)
+                local nx, ny = node.x, node.y
+                if api then
+                    if node._h ~= view or node._m ~= mapID then
+                        node._h, node._m = view, mapID
+                        node._cx, node._cy = toCanvas(api, view, mapID, node.x, node.y)
+                    end
+                    nx, ny = node._cx, node._cy
+                end
+                if not nx then return end
+                local gx, gy = floor(nx * w / cell), floor(ny * h / cell)
+                local key = gx * 100003 + gy
+                if node.spawn then
+                    if taken[key] or spawnPins >= MAXSPAWN then return end
+                    spawnPins = spawnPins + 1
+                end
+                taken[key] = true
+                local pin = acquire("world", worldOverlay)
+                pin:SetParent(worldOverlay)
+                style(pin, node, size)
+                pin.mapID = mapID
+                pin:ClearAllPoints()
+                pin:SetPoint("CENTER", worldOverlay, "TOPLEFT", nx * w, -ny * h)
+                pin:Show()
+            end
+            for pass = 1, (same and 0 or 3) do
+                for _, mapID in ipairs(zones) do
+                    local list = N.Spawns.PinList(mapID)
+                    if list then
+                        for _, node in ipairs(list) do
+                            local p = not node.spawn and 1 or node.spawn == "seen" and 2 or 3
+                            if p == pass and visible(node) then place(mapID, node) end
                         end
                     end
                 end
             end
+            if not same then Pins.lastSig, Pins.lastUsed = sig, used.world end
             -- the route, from the player through the next nodes
             local pm, px, py = N.PlayerPosition()
             if N.db.route and N.db.routeLines and pm and #route > 0 then
@@ -398,7 +423,7 @@ N.AddHook("loaded", function()
         ensureWorld()
         if WorldMapFrame and not Pins.hooked then
             Pins.hooked = true
-            WorldMapFrame:HookScript("OnShow", Pins.RefreshWorld)
+            WorldMapFrame:HookScript("OnShow", function() Pins.rev = (Pins.rev or 0) + 1 Pins.RefreshWorld() end)
             pcall(hooksecurefunc, WorldMapFrame, "OnMapChanged", function() Pins.RefreshWorld() end)
             local api = _G.OpenMapAPI
             if api and api.RegisterCallback then
@@ -410,7 +435,7 @@ N.AddHook("loaded", function()
         end
         Pins.RefreshAll()
     end)
-    N.AddHook("nodesChanged", function() Pins.RefreshMini() if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end end)
+    N.AddHook("nodesChanged", function() Pins.rev = (Pins.rev or 0) + 1 Pins.RefreshMini() if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end end)
     N.AddHook("session", function() Pins.UpdateTracker() end)
     N.AddHook("scan", function() Pins.RefreshMini() end)
 end)
