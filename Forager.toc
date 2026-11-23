@@ -16,5 +16,6 @@ Look.lua
 LookSetup.lua
 Capture.lua
 Scan.lua
+Zones.lua
 Pins.lua
 UI.lua

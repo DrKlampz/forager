@@ -11,6 +11,7 @@ N.Trim = Trim
 N.DEFAULTS = {
     worldMap = true,         -- pins on the world map
     minimap = { show = true, angle = 200 },   -- the minimap button
+    zoneInfo = true,         -- zone guide box on the world map
     minimapPins = true,      -- pins on the minimap
     scan = true,             -- read the game's own herb and ore dots to learn nodes
     pinSize = 18,

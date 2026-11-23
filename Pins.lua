@@ -149,39 +149,78 @@ local function ensureWorld()
     worldOverlay:SetFrameStrata("HIGH")
 end
 
+-- where a node sits on the canvas, 0..1. With OpenMap's stitched map every zone is part of one canvas, so a
+-- zone's own coordinates are converted through OpenMap; with the game's own map only the viewed zone has pins.
+local function stitched()
+    local api = _G.OpenMapAPI
+    return api and api.IsStitched and api.IsStitched() and api.WorldFromMap and api.MapFromWorld and api or nil
+end
+
+local function toCanvas(api, host, mapID, x, y)
+    local u, v = api.WorldFromMap(mapID, x, y)
+    if not u then return nil end
+    local cx, cy = api.MapFromWorld(host, u, v)
+    return cx, cy
+end
+
 function Pins.RefreshWorld()
     ensureWorld()
     usedLines = 0
     used.world = 0
     if worldOverlay and WorldMapFrame and WorldMapFrame:IsShown() and N.db.worldMap then
-        local mapID = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
-        local list = mapID and N.ZoneList(mapID)
+        local view = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
         local c = canvas()
         local w, h = c:GetWidth(), c:GetHeight()
-        if list and w and w > 0 then
-            -- the canvas is scaled with the map, so the pins are sized against that
-            local scale = (WorldMapFrame.ScrollContainer.GetCanvasScale and WorldMapFrame.ScrollContainer:GetCanvasScale()) or 1
-            local size = (N.db.pinSize or 18) / math.max(scale, 0.2)
-            for _, node in ipairs(list) do
-                if visible(node) then
-                    local pin = acquire("world", worldOverlay)
-                    pin:SetParent(worldOverlay)
-                    style(pin, node, size)
-                    pin.mapID = mapID
-                    pin:ClearAllPoints()
-                    pin:SetPoint("CENTER", worldOverlay, "TOPLEFT", node.x * w, -node.y * h)
-                    pin:Show()
+        local scale = (WorldMapFrame.ScrollContainer.GetCanvasScale and WorldMapFrame.ScrollContainer:GetCanvasScale()) or 1
+        local size = (N.db.pinSize or 18) / math.max(scale, 0.2)
+        local api = stitched()
+        if w and w > 0 and view then
+            local zones = {}
+            if api then
+                for mapID in pairs(N.nodes or {}) do zones[#zones + 1] = mapID end
+            else
+                zones[1] = view
+            end
+            local placed, MAXPINS = 0, 1500
+            for _, mapID in ipairs(zones) do
+                local list = N.ZoneList(mapID)
+                if list then
+                    for _, node in ipairs(list) do
+                        if placed >= MAXPINS then break end
+                        if visible(node) then
+                            local nx, ny = node.x, node.y
+                            if api then nx, ny = toCanvas(api, view, mapID, node.x, node.y) end
+                            if nx then
+                                placed = placed + 1
+                                local pin = acquire("world", worldOverlay)
+                                pin:SetParent(worldOverlay)
+                                style(pin, node, size)
+                                pin.mapID = mapID
+                                pin:ClearAllPoints()
+                                pin:SetPoint("CENTER", worldOverlay, "TOPLEFT", nx * w, -ny * h)
+                                pin:Show()
+                            end
+                        end
+                    end
                 end
             end
             -- the route, from the player through the next nodes
             local pm, px, py = N.PlayerPosition()
-            if N.db.route and N.db.routeLines and pm == mapID and #route > 0 then
-                local prevX, prevY = px * w, -py * h
-                for _, node in ipairs(route) do
-                    local l = acquireLine(worldOverlay)
-                    l:SetStartPoint("TOPLEFT", worldOverlay, prevX, prevY)
-                    prevX, prevY = node.x * w, -node.y * h
-                    l:SetEndPoint("TOPLEFT", worldOverlay, prevX, prevY)
+            if N.db.route and N.db.routeLines and pm and #route > 0 then
+                local sx, sy = px, py
+                if api then sx, sy = toCanvas(api, view, pm, px, py) elseif pm ~= view then sx = nil end
+                if sx then
+                    local prevX, prevY = sx * w, -sy * h
+                    for _, node in ipairs(route) do
+                        local nx, ny = node.x, node.y
+                        if api then nx, ny = toCanvas(api, view, pm, node.x, node.y) end
+                        if nx then
+                            local l = acquireLine(worldOverlay)
+                            l:SetStartPoint("TOPLEFT", worldOverlay, prevX, prevY)
+                            prevX, prevY = nx * w, -ny * h
+                            l:SetEndPoint("TOPLEFT", worldOverlay, prevX, prevY)
+                        end
+                    end
                 end
             end
         end
@@ -351,6 +390,13 @@ N.AddHook("loaded", function()
             Pins.hooked = true
             WorldMapFrame:HookScript("OnShow", Pins.RefreshWorld)
             pcall(hooksecurefunc, WorldMapFrame, "OnMapChanged", function() Pins.RefreshWorld() end)
+            local api = _G.OpenMapAPI
+            if api and api.RegisterCallback then
+                local owner = {}
+                local function again() if WorldMapFrame:IsShown() then Pins.RefreshWorld() end end
+                pcall(api.RegisterCallback, owner, "OpenMap_StitchedChanged", again)
+                pcall(api.RegisterCallback, owner, "OpenMap_ViewChanged", again)
+            end
         end
         Pins.RefreshAll()
     end)

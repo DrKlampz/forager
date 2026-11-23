@@ -102,7 +102,7 @@ end
 
 local function Build()
     if frame then return end
-    frame = CreateFrame("Frame", "ForagerFrame", UIParent, "BasicFrameTemplateWithInset")
+    frame = N.WinLook.NewWindow("ForagerFrame")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
     frame:SetSize(470, 470)

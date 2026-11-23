@@ -41,7 +41,7 @@ N.WinLook.Setup({
     media = "Interface\\AddOns\\Forager\\Media\\",
     db = function() return ForagerDB end,
     windows = {
-        { id = "main", name = "Main window", global = "ForagerFrame", strip = "template", defaultOn = true, title = function(f) return f.TitleText end },
+        { id = "main", name = "Main window", global = "ForagerFrame", strip = "backdrop", hide = { "bar" }, defaultOn = true, title = function(f) return f.title end, close = function(f) return f.closeBtn end },
         { id = "tracker", name = "Tracker box", global = "ForagerTracker", strip = "backdrop", noScale = true },
     },
 })

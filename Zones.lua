@@ -1,0 +1,162 @@
+-- Zones: what is usually found in each zone, for the info box on the world map. This is a general guide;
+-- the "Learned here" line comes from your own journal and is always what you actually found.
+local ADDON_NAME, N = ...
+
+-- level range, herbs, ores. Names as the game gives them for the zone.
+local Z = {
+    ["Elwynn Forest"] = { 1, 10, "Peacebloom, Silverleaf, Earthroot", "Copper, Tin" },
+    ["Dun Morogh"] = { 1, 10, "Peacebloom, Silverleaf, Earthroot", "Copper, Tin" },
+    ["Tirisfal Glades"] = { 1, 10, "Peacebloom, Silverleaf, Earthroot", "Copper, Tin" },
+    ["Durotar"] = { 1, 10, "Peacebloom, Silverleaf, Earthroot", "Copper, Tin" },
+    ["Mulgore"] = { 1, 10, "Peacebloom, Silverleaf, Earthroot, Mageroyal", "Copper, Tin" },
+    ["Teldrassil"] = { 1, 10, "Peacebloom, Silverleaf, Earthroot", "Copper" },
+    ["Westfall"] = { 10, 20, "Peacebloom, Silverleaf, Earthroot, Mageroyal, Briarthorn, Stranglekelp", "Copper, Tin" },
+    ["Loch Modan"] = { 10, 20, "Silverleaf, Earthroot, Mageroyal, Briarthorn", "Copper, Tin, Silver" },
+    ["Silverpine Forest"] = { 10, 20, "Silverleaf, Earthroot, Mageroyal, Briarthorn", "Copper, Tin, Silver" },
+    ["Darkshore"] = { 10, 20, "Silverleaf, Earthroot, Mageroyal, Briarthorn, Stranglekelp", "Copper, Tin, Silver" },
+    ["The Barrens"] = { 10, 25, "Earthroot, Mageroyal, Briarthorn, Bruiseweed, Wild Steelbloom, Kingsblood", "Copper, Tin, Silver" },
+    ["Redridge Mountains"] = { 15, 25, "Earthroot, Mageroyal, Briarthorn, Bruiseweed, Stranglekelp", "Copper, Tin, Silver" },
+    ["Stonetalon Mountains"] = { 15, 27, "Briarthorn, Bruiseweed, Wild Steelbloom, Kingsblood", "Copper, Tin, Silver, Iron" },
+    ["Ashenvale"] = { 18, 30, "Briarthorn, Bruiseweed, Wild Steelbloom, Kingsblood, Liferoot, Stranglekelp", "Tin, Silver, Iron" },
+    ["Duskwood"] = { 18, 30, "Mageroyal, Briarthorn, Bruiseweed, Liferoot, Stranglekelp", "Tin, Silver" },
+    ["Hillsbrad Foothills"] = { 20, 30, "Briarthorn, Bruiseweed, Wild Steelbloom, Kingsblood, Liferoot, Stranglekelp", "Tin, Silver, Iron" },
+    ["Wetlands"] = { 20, 30, "Briarthorn, Bruiseweed, Stranglekelp, Kingsblood", "Tin, Silver, Iron" },
+    ["Alterac Mountains"] = { 30, 40, "Wild Steelbloom, Kingsblood, Liferoot, Fadeleaf, Icecap", "Iron, Gold, Mithril, Truesilver" },
+    ["Arathi Highlands"] = { 30, 40, "Wild Steelbloom, Kingsblood, Liferoot, Fadeleaf, Khadgar's Whisker, Goldthorn, Stranglekelp", "Iron, Gold, Silver, Mithril, Truesilver" },
+    ["Desolace"] = { 30, 40, "Kingsblood, Liferoot, Fadeleaf, Khadgar's Whisker, Stranglekelp", "Tin, Iron, Gold, Mithril, Truesilver" },
+    ["Stranglethorn Vale"] = { 30, 45, "Bruiseweed, Wild Steelbloom, Kingsblood, Liferoot, Fadeleaf, Khadgar's Whisker, Goldthorn, Stranglekelp", "Tin, Silver, Iron, Gold, Mithril" },
+    ["Swamp of Sorrows"] = { 35, 45, "Liferoot, Fadeleaf, Khadgar's Whisker, Goldthorn, Grave Moss", "Iron, Gold, Mithril" },
+    ["Badlands"] = { 35, 45, "Khadgar's Whisker, Grave Moss, Goldthorn", "Iron, Gold, Mithril, Truesilver" },
+    ["Dustwallow Marsh"] = { 35, 45, "Kingsblood, Liferoot, Fadeleaf, Khadgar's Whisker, Goldthorn, Grave Moss", "Iron, Gold, Mithril" },
+    ["Thousand Needles"] = { 40, 50, "Fadeleaf, Khadgar's Whisker, Goldthorn, Grave Moss", "Iron, Gold, Mithril, Truesilver" },
+    ["Tanaris"] = { 40, 50, "Fadeleaf, Khadgar's Whisker, Goldthorn, Sungrass", "Iron, Gold, Mithril, Truesilver" },
+    ["Feralas"] = { 40, 50, "Sungrass, Goldthorn, Grave Moss, Arthas' Tears, Ghost Mushroom, Purple Lotus", "Iron, Gold, Mithril, Truesilver" },
+    ["The Hinterlands"] = { 40, 50, "Sungrass, Goldthorn, Grave Moss, Arthas' Tears, Blindweed, Khadgar's Whisker", "Gold, Mithril, Truesilver" },
+    ["Searing Gorge"] = { 43, 50, "Firebloom, Wild Steelbloom", "Iron, Gold, Mithril, Truesilver" },
+    ["Azshara"] = { 45, 55, "Sungrass, Purple Lotus, Blindweed, Gromsblood", "Gold, Mithril, Truesilver" },
+    ["Blasted Lands"] = { 45, 55, "Firebloom, Gromsblood", "Iron, Gold, Mithril, Truesilver" },
+    ["Un'Goro Crater"] = { 48, 55, "Sungrass, Gromsblood, Blindweed, Purple Lotus", "Gold, Mithril, Thorium" },
+    ["Felwood"] = { 48, 55, "Dreamfoil, Golden Sansam, Mountain Silversage, Plaguebloom, Gromsblood, Sungrass", "Mithril, Thorium" },
+    ["Burning Steppes"] = { 50, 58, "Firebloom, Gromsblood, Dreamfoil", "Mithril, Thorium, Truesilver" },
+    ["Western Plaguelands"] = { 51, 58, "Arthas' Tears, Sungrass, Plaguebloom, Purple Lotus", "Gold, Mithril, Truesilver" },
+    ["Eastern Plaguelands"] = { 53, 60, "Plaguebloom, Arthas' Tears, Sungrass, Gromsblood", "Mithril, Thorium, Truesilver" },
+    ["Winterspring"] = { 53, 60, "Icecap, Mountain Silversage, Plaguebloom, Golden Sansam, Dreamfoil", "Mithril, Thorium, Truesilver" },
+    ["Silithus"] = { 55, 60, "Dreamfoil, Mountain Silversage, Sungrass, Golden Sansam", "Mithril, Thorium" },
+}
+N.ZONE_GUIDE = Z
+
+-- skinning leather by zone level (the game's own tiers)
+local LEATHER = {
+    { 1, 20, "Ruined Leather Scraps, Light Leather" },
+    { 15, 30, "Medium Leather" },
+    { 25, 40, "Heavy Leather" },
+    { 35, 50, "Thick Leather" },
+    { 45, 60, "Rugged Leather" },
+}
+function N.LeatherFor(lo, hi)
+    local out = {}
+    for _, t in ipairs(LEATHER) do
+        if lo <= t[2] and hi >= t[1] then out[#out + 1] = t[3] end
+    end
+    return table.concat(out, ", ")
+end
+
+-- what your journal holds for a zone: "14 Copper, 9 Tin"
+function N.LearnedHere(mapID)
+    local list = N.ZoneList(mapID)
+    if not list or #list == 0 then return nil end
+    local counts = {}
+    for _, n in ipairs(list) do counts[n.l] = (counts[n.l] or 0) + 1 end
+    local parts = {}
+    for _, m in ipairs(N.MATERIALS) do
+        if counts[m.label] then parts[#parts + 1] = counts[m.label] .. " " .. m.label end
+    end
+    return table.concat(parts, ", "), #list
+end
+
+---------------------------------------------------------------------------
+-- The info box on the world map: the zone under the cursor
+---------------------------------------------------------------------------
+local box
+local function build()
+    if box or not WorldMapFrame then return box end
+    box = CreateFrame("Frame", "ForagerZoneInfo", WorldMapFrame, "BackdropTemplate")
+    box:SetFrameStrata("FULLSCREEN_DIALOG")
+    box:SetSize(300, 60)
+    box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    box:SetBackdropColor(0.06, 0.06, 0.08, 0.9)
+    box:SetBackdropBorderColor(0.5, 0.82, 0.43, 0.8)
+    box:EnableMouse(false)
+    box.title = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    box.title:SetPoint("TOPLEFT", 8, -6)
+    box.title:SetJustifyH("LEFT")
+    box.body = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    box.body:SetPoint("TOPLEFT", box.title, "BOTTOMLEFT", 0, -3)
+    box.body:SetWidth(284)
+    box.body:SetJustifyH("LEFT")
+    box.body:SetSpacing(2)
+    box:Hide()
+    return box
+end
+
+-- the zone under the cursor: with OpenMap's stitched map, the zone at that point; with the game's own map, the
+-- zone the cursor is over on the map being viewed (or the viewed map itself)
+local function zoneUnderCursor()
+    if not (WorldMapFrame and WorldMapFrame:IsShown()) then return nil end
+    local api = _G.OpenMapAPI
+    if api and api.IsStitched and api.IsStitched() then
+        local u, v = api.CursorPosition()
+        if u then
+            local id = api.MapAt(u, v)
+            if id then return id end
+        end
+        return nil
+    end
+    local view = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
+    local sc = WorldMapFrame.ScrollContainer
+    if view and sc and sc.GetNormalizedCursorPosition and C_Map and C_Map.GetMapInfoAtPosition then
+        local x, y = sc:GetNormalizedCursorPosition()
+        if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
+            local info = C_Map.GetMapInfoAtPosition(view, x, y)
+            if info and info.mapID then return info.mapID end
+        end
+    end
+    return view
+end
+
+local function refresh()
+    if not N.db or not N.db.zoneInfo then if box then box:Hide() end return end
+    build()
+    if not box then return end
+    local mapID = zoneUnderCursor()
+    local name = mapID and N.MapName(mapID)
+    local guide = name and Z[name]
+    local learned, count = nil, nil
+    if mapID then learned, count = N.LearnedHere(mapID) end
+    if not guide and not learned then box:Hide() return end
+    box.title:SetText(guide and ("%s  |cff9a9aa0(level %d-%d)|r"):format(name, guide[1], guide[2]) or name)
+    local lines = {}
+    if guide then
+        lines[#lines + 1] = "|cff6cc060Herbs:|r " .. guide[3]
+        lines[#lines + 1] = "|cffb4b4c0Ores:|r " .. guide[4]
+        lines[#lines + 1] = "|cffd0a060Leather:|r " .. N.LeatherFor(guide[1], guide[2])
+    end
+    if learned then lines[#lines + 1] = ("|cffffd140Learned here (%d):|r %s"):format(count, learned) end
+    box.body:SetText(table.concat(lines, "\n"))
+    box:SetHeight(box.title:GetStringHeight() + box.body:GetStringHeight() + 18)
+    box:ClearAllPoints()
+    local sc = WorldMapFrame.ScrollContainer or WorldMapFrame
+    box:SetPoint("BOTTOMLEFT", sc, "BOTTOMLEFT", 10, 10)
+    box:Show()
+end
+
+N.AddHook("loaded", function()
+    local t = 0
+    local f = CreateFrame("Frame")
+    f:SetScript("OnUpdate", function(_, dt)
+        t = t + dt
+        if t < 0.15 then return end
+        t = 0
+        if WorldMapFrame and WorldMapFrame:IsShown() then refresh() elseif box then box:Hide() end
+    end)
+end)
