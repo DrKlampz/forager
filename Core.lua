@@ -257,6 +257,27 @@ SlashCmdList.FORAGER = function(input)
         if N.UI then N.UI.Toggle() end
     elseif cmd == "scan" then
         if N.Scan then N.Scan.Report() end
+    elseif cmd == "prot" then
+        -- which of the window's parts the game treats as protected (these cannot be hidden in combat)
+        local f = _G.ForagerFrame
+        if not f then Print("Open the window first.") return end
+        local ip, explicit = f:IsProtected()
+        Print(("Window protected: %s (set on it directly: %s)"):format(tostring(ip), tostring(explicit)))
+        local found = 0
+        local function walk(fr, depth)
+            if depth > 6 then return end
+            for _, child in ipairs({ fr:GetChildren() }) do
+                local p, e = child:IsProtected()
+                if p then
+                    found = found + 1
+                    if found <= 10 then Print(("  protected: %s (%s)%s"):format(child:GetName() or tostring(child), child:GetObjectType(), e and " directly" or " through a protected part")) end
+                end
+                walk(child, depth + 1)
+            end
+        end
+        walk(f, 1)
+        if found == 0 then Print("None of its parts are protected.") end
+        Print("In combat: " .. tostring(InCombatLockdown and InCombatLockdown() or false))
     elseif cmd == "minimap" then
         N.db.minimap.show = not N.db.minimap.show
         Print("Minimap button " .. (N.db.minimap.show and "shown." or "hidden."))
