@@ -16,7 +16,10 @@ local function Options()
         { id = "maps", title = "Pins", open = true, rows = {
             L.Koff("Pins on the world map", db, "worldMap", redraw),
             L.Koff("Pins on the minimap", db, "minimapPins", redraw),
-            L.Slider("Pin size", db, "pinSize", 10, 36, 1, "%d", redraw),
+            L.Slider("Pin size", db, "pinSize", 6, 36, 1, "%d", redraw),
+            L.Koff("Show herb and ore spawn points from ForeverDB.net", db, "spawns", redraw),
+            L.Koff("Include Classic spawn points nobody has seen in Forever", db, "showClassic", redraw),
+            L.Choice("Most spawn points on the world map", db, "maxSpawn", { { 100, "100" }, { 200, "200" }, { 350, "350" }, { 600, "600" }, { 1000, "1000" } }, redraw),
             L.Slider("Pin opacity", db, "pinAlpha", 0.3, 1, 0.05, "%.2f", redraw),
             L.Koff("Dim nodes that were gathered or found missing", db, "fadeDown", redraw),
         } },

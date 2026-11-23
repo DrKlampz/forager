@@ -182,10 +182,10 @@ function Pins.RefreshWorld()
         -- pins are children of the canvas, so they are scaled with it: size them against what is really on screen
         local scale = worldOverlay:GetEffectiveScale() / UIParent:GetEffectiveScale()
         if not scale or scale <= 0 then scale = 1 end
-        local size = (N.db.pinSize or 18) / math.max(scale, 0.05)
+        local size = (N.db.pinSize or 14) / math.max(scale, 0.05)
         local api = stitched()
         -- nothing moved since the last draw: leave the pins as they are
-        local sig = table.concat({ tostring(view), floor(w), floor(scale * 1000), tostring(api ~= nil), Pins.rev or 0 }, ":")
+        local sig = table.concat({ tostring(view), floor(w), Pins.zoomGen or 0, tostring(api ~= nil), Pins.rev or 0, N.db.maxSpawn or 0, tostring(N.db.showClassic), tostring(N.db.spawns), N.db.pinSize or 0 }, ":")
         local same = sig == Pins.lastSig
         if w and w > 0 and view then
             local zones = {}
@@ -199,9 +199,21 @@ function Pins.RefreshWorld()
             end
             -- pins, in three passes (your nodes, then spawn points players saw in Forever, then Classic ones); a spawn
             -- point is skipped when another pin already sits in its patch of the map, so a zoomed-out map stays readable
-            local taken, placed, spawnPins, MAXSPAWN = {}, 0, 0, 350
+            local taken, placed, spawnPins, MAXSPAWN = {}, 0, 0, N.db.maxSpawn or 350
             if same then used.world = Pins.lastUsed or 0 end
             local cell = size * 1.15
+            -- only what is inside the part of the canvas you can see (so the cap is spent on what you look at)
+            local sc = WorldMapFrame.ScrollContainer
+            local cs, ss = c:GetEffectiveScale(), sc:GetEffectiveScale()
+            local cl, ct = c:GetLeft(), c:GetTop()
+            local vl, vr, vt, vb = sc:GetLeft(), sc:GetRight(), sc:GetTop(), sc:GetBottom()
+            local function inView(nx, ny)
+                if not (cl and vl and cs and ss) then return true end
+                local sx = (cl + nx * w) * cs
+                local sy = (ct - ny * h) * cs
+                local pad = 24
+                return sx >= vl * ss - pad and sx <= vr * ss + pad and sy <= vt * ss + pad and sy >= vb * ss - pad
+            end
             local function place(mapID, node)
                 local nx, ny = node.x, node.y
                 if api then
@@ -211,7 +223,8 @@ function Pins.RefreshWorld()
                     end
                     nx, ny = node._cx, node._cy
                 end
-                if not nx then return end
+                if not nx or not inView(nx, ny) then return end
+                if node.spawn == "classic" and N.db.showClassic == false then return end
                 local gx, gy = floor(nx * w / cell), floor(ny * h / cell)
                 local key = gx * 100003 + gy
                 if node.spawn then
@@ -282,7 +295,7 @@ function Pins.RefreshMini()
             local reach = p.radius * MINI_RANGE
             local size = N.db.pinSize or 18
             for _, node in ipairs(list) do
-                if visible(node) then
+                if visible(node) and not (node.spawn == "classic" and N.db.showClassic == false) then
                     local ux, uy, dist = Scan.Project(p, node.x, node.y)
                     if dist <= reach then
                         local state = N.NodeState(node)
@@ -416,6 +429,27 @@ N.AddHook("loaded", function()
             t2 = 0
             Pins.UpdateTracker()
             if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end
+        end
+    end)
+    local zoomWatch = CreateFrame("Frame")
+    zoomWatch:SetScript("OnUpdate", function()
+        if not (worldOverlay and WorldMapFrame and WorldMapFrame:IsShown()) then return end
+        local sc = worldOverlay:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        if not sc or sc <= 0 then return end
+        if sc ~= Pins.curScale then
+            Pins.curScale = sc
+            -- while zooming: keep every pin the same size on screen, nothing else changes
+            local size = (N.db.pinSize or 14) / math.max(sc, 0.05)
+            for i = 1, used.world do
+                local pin = pool.world[i]
+                if pin then pin:SetSize(size, size) end
+            end
+            Pins.settleAt = GetTime() + 0.35
+        elseif Pins.settleAt and GetTime() >= Pins.settleAt then
+            -- the zoom stopped: thin the pins out again for the new size
+            Pins.settleAt = nil
+            Pins.zoomGen = (Pins.zoomGen or 0) + 1
+            Pins.RefreshWorld()
         end
     end)
     N.On("PLAYER_ENTERING_WORLD", function()
