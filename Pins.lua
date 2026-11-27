@@ -36,7 +36,6 @@ local function createPin(parent, kind)
         GameTooltip:AddLine(self.node.l, 0.5, 0.9, 0.4)
         if self.node.spawn then
             GameTooltip:AddLine(self.node.spawn == "seen" and "|cff40ff40Seen by players in WoW Forever|r" or "|cffd0d060Classic spawn point (may differ in Forever)|r", 0.9, 0.9, 0.9)
-            GameTooltip:AddLine("Data from ForeverDB.net", 0.6, 0.6, 0.6)
             GameTooltip:Show()
             return
         end
@@ -103,6 +102,30 @@ local function style(pin, node, size)
     pin.next:SetShown(nextNode == node)
     local c = m and m.prof == "M" and { 0.75, 0.75, 0.8 } or { 0.45, 0.85, 0.35 }
     pin.ring:SetColorTexture(c[1], c[2], c[3], 1)
+end
+
+-- A real node already sitting on a pin (a dot from Find Minerals or Find Herbs, found by the minimap scan) makes the pin
+-- pointless, so it is hidden while that node is there. Rebuilt after every sweep; true when the set changed.
+local COVER_YARDS = 10
+local covered = {}
+function Pins.UpdateCovered()
+    local new, changed = {}, false
+    local mapID = Scan.mapID
+    if Scan.ready and not Scan.blind and mapID and Scan.IsEnabled() and #Scan.dots > 0 then
+        local list = N.Spawns.PinList(mapID)
+        for _, n in ipairs(list or {}) do
+            for _, d in ipairs(Scan.dots) do
+                if math.abs(d.x - n.x) < 0.02 and math.abs(d.y - n.y) < 0.02 and N.Yards(mapID, d.x, d.y, n.x, n.y) <= COVER_YARDS then
+                    new[n] = true
+                    break
+                end
+            end
+        end
+    end
+    for n in pairs(new) do if not covered[n] then changed = true end end
+    for n in pairs(covered) do if not new[n] then changed = true end end
+    covered = new
+    return changed
 end
 
 -- a node shows when it isn't hidden and you have the profession for it; with neither profession nothing shows
@@ -269,6 +292,7 @@ function Pins.RefreshWorld()
                 end
                 if not nx or not inView(nx, ny) then return end
                 if node.spawn == "classic" and N.db.showClassic == false then return end
+                if node.spawn and covered[node] then return end
                 local gx, gy = floor(nx * w / cell), floor(ny * h / cell)
                 local key = gx * 100003 + gy
                 if node.spawn then
@@ -346,7 +370,7 @@ function Pins.RefreshMini()
                     if dist <= reach then
                         local state = N.NodeState(node)
                         -- the game already draws a dot on a node that is up, so the scan's word is enough
-                        if not (presence and state == "up") then
+                        if not (presence and (state == "up" or covered[node])) then
                             local pin = acquire("mini", miniOverlay)
                             pin:SetParent(miniOverlay)
                             style(pin, node, size)
@@ -522,5 +546,9 @@ N.AddHook("loaded", function()
     end
     N.AddHook("nodesChanged", function() Pins.rev = (Pins.rev or 0) + 1 Pins.RefreshMini() if WorldMapFrame and WorldMapFrame:IsShown() then Pins.RefreshWorld() end end)
     N.AddHook("session", function() Pins.UpdateTracker() end)
-    N.AddHook("scan", function() Pins.RefreshMini() end)
+    N.AddHook("scan", function()
+        local changed = Pins.UpdateCovered()
+        Pins.RefreshMini()
+        if changed and WorldMapFrame and WorldMapFrame:IsShown() then Pins.rev = (Pins.rev or 0) + 1 Pins.RefreshWorld() end
+    end)
 end)
