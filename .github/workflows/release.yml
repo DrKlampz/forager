@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0
 
       - name: Package and release
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.ref_type == 'tag'
         uses: BigWigsMods/packager@v2
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
