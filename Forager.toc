@@ -8,6 +8,7 @@
 ## AddonCompartmentFunc: Forager_OnAddonCompartmentClick
 ## SavedVariables: ForagerDB
 ## X-License: MIT
+## X-Wago-ID: qKQg3aNx
 
 IssueLog.lua
 Core.lua
