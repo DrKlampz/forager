@@ -1,3 +1,7 @@
+## v0.1.4
+
+- Now published on CurseForge as well as Wago and GitHub. No changes to the add-on itself
+
 ## v0.1.3
 
 - Publishing fix: the Wago upload now finds its key, so this version reaches Wago. No changes to the add-on itself

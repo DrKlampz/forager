@@ -9,6 +9,7 @@
 ## SavedVariables: ForagerDB
 ## X-License: MIT
 ## X-Wago-ID: qKQg3aNx
+## X-Curse-Project-ID: 1837454
 
 IssueLog.lua
 Core.lua
