@@ -1,3 +1,7 @@
+## v0.1.3
+
+- Publishing fix: the Wago upload now finds its key, so this version reaches Wago. No changes to the add-on itself
+
 ## v0.1.2
 
 - Updated the built-in herb and ore spawn points to the latest ForeverDB.net data (build of 2026-11-27)
