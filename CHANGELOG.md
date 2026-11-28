@@ -1,3 +1,9 @@
+## v0.1.2
+
+- Updated the built-in herb and ore spawn points to the latest ForeverDB.net data (build of 2026-11-27)
+- The Nodes list now counts the built-in spawn points too, so it is no longer empty before you have learned any nodes; the heading shows learned nodes and built-in points separately
+- Forager still carries all of its data itself and does not read or need any other add-on
+
 ## v0.1.1
 
 - A spawn point is no longer drawn on top of a node that is really there: when Find Minerals or Find Herbs shows a node on a spawn point, Forager hides its own icon on the minimap and on the world map until that node is gone

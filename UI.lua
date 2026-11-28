@@ -33,9 +33,15 @@ local function nodeRows()
     for _, n in ipairs(here and N.ZoneList(here) or {}) do
         if counts[n.l] then counts[n.l].here = counts[n.l].here + 1 end
     end
+    local sTotal, sHere = {}, {}
+    if N.Spawns and N.Spawns.Totals then sTotal, sHere = N.Spawns.Totals(here) end
     for _, m in ipairs(N.MATERIALS) do
         local c = counts[m.label]
-        if c then data[#data + 1] = { kind = "node", m = m, total = c.total, here = c.here } end
+        local st, sh = sTotal[m.label] or 0, sHere[m.label] or 0
+        if c or st > 0 then
+            c = c or { total = 0, here = 0 }
+            data[#data + 1] = { kind = "node", m = m, total = c.total, here = c.here, spawns = st, spawnsHere = sh }
+        end
     end
     return data
 end
@@ -56,7 +62,9 @@ local function Fill()
     local total, zones = N.CountNodes()
     local scanWhy = N.Scan and N.Scan.IsSupported() and N.Scan.IsEnabled()
     if tab == "nodes" then
-        frame.head:SetText(("%d nodes known in %d zones.  Scan: %s"):format(total, zones,
+        local sp = 0
+        if N.Spawns and N.Spawns.Totals then for _, v in pairs((N.Spawns.Totals())) do sp = sp + v end end
+        frame.head:SetText(("%d nodes learned in %d zones, %d built-in spawn points.  Scan: %s"):format(total, zones, sp,
             not (N.Scan and N.Scan.IsSupported()) and "|cffff9040not possible on this client|r"
             or (not N.db.scan) and "|cffff5555off|r"
             or (N.Scan.Pause() and ("|cffffd140paused (" .. N.Scan.Pause() .. ")|r") or "|cff40ff40running|r")))
@@ -80,8 +88,8 @@ local function Fill()
                 r.check:SetChecked(not N.db.hidden[e.m.label])
                 r.icon:SetTexture(N.ItemIcon(e.m.item)) r.icon:Show()
                 r.name:SetText(e.m.label .. (e.m.prof == "M" and "  |cff9a9aa0ore|r" or "  |cff6cc060herb|r"))
-                r.a:SetText(("%d here"):format(e.here))
-                r.b:SetText(("%d known"):format(e.total))
+                r.a:SetText(("%d here"):format(e.here + (e.spawnsHere or 0)))
+                r.b:SetText(("%d known"):format(e.total + (e.spawns or 0)))
                 r.entry = e
             else
                 local s = e.s

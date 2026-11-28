@@ -53,6 +53,21 @@ function S.Zone(mapID)
     return keep
 end
 
+-- how many spawn points Forager carries per material label, and the zone you are standing in (for the Nodes list)
+local totals
+function S.Totals(mapID)
+    if not (N.SPAWNS and N.db and N.db.spawns) then return {}, {} end
+    if not totals then
+        totals = {}
+        for m in pairs(N.SPAWNS.zones) do
+            for _, n in ipairs(S.Zone(m) or {}) do totals[n.l] = (totals[n.l] or 0) + 1 end
+        end
+    end
+    local here = {}
+    for _, n in ipairs(mapID and S.Zone(mapID) or {}) do here[n.l] = (here[n.l] or 0) + 1 end
+    return totals, here
+end
+
 -- everything to draw for a zone: your nodes, then the spawn points they don't already cover
 function S.PinList(mapID)
     local cached = merged[mapID]
