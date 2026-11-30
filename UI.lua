@@ -6,7 +6,7 @@ N.UI = UI
 local frame
 local tab = "nodes"
 local ROWS = 13
-local ROW_H = 22
+local ROW_H = 24
 
 local function Button(parent, text, w, onClick)
     local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -64,7 +64,7 @@ local function Fill()
     if tab == "nodes" then
         local sp = 0
         if N.Spawns and N.Spawns.Totals then for _, v in pairs((N.Spawns.Totals())) do sp = sp + v end end
-        frame.head:SetText(("%d nodes learned in %d zones, %d built-in spawn points.  Scan: %s"):format(total, zones, sp,
+        frame.head:SetText(("%d nodes learned in %d zones, %d built-in spawn points\nScan: %s"):format(total, zones, sp,
             not (N.Scan and N.Scan.IsSupported()) and "|cffff9040not possible on this client|r"
             or (not N.db.scan) and "|cffff5555off|r"
             or (N.Scan.Pause() and ("|cffffd140paused (" .. N.Scan.Pause() .. ")|r") or "|cff40ff40running|r")))
@@ -113,7 +113,7 @@ local function Build()
     frame = N.WinLook.NewWindow("ForagerFrame")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
-    frame:SetSize(470, 470)
+    frame:SetSize(540, 490)
     if N.WinLook then N.WinLook.Attach("main", frame) end
     frame:SetPoint("CENTER", 200, 0)
     frame:SetMovable(true)
@@ -131,22 +131,22 @@ local function Build()
     frame.tabSessions:SetPoint("LEFT", frame.tabNodes, "RIGHT", 4, 0)
 
     frame.head = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    frame.head:SetPoint("TOPLEFT", 16, -62)
-    frame.head:SetWidth(430) frame.head:SetJustifyH("LEFT")
+    frame.head:SetPoint("TOPLEFT", 18, -64)
+    frame.head:SetWidth(500) frame.head:SetSpacing(4) frame.head:SetJustifyH("LEFT")
     frame.sub = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    frame.sub:SetPoint("TOPLEFT", 16, -80)
-    frame.sub:SetWidth(430) frame.sub:SetJustifyH("LEFT")
+    frame.sub:SetPoint("TOPLEFT", 18, -102)
+    frame.sub:SetWidth(500) frame.sub:SetJustifyH("LEFT")
 
     frame.scroll = CreateFrame("ScrollFrame", "ForagerScroll", frame, "FauxScrollFrameTemplate")
-    frame.scroll:SetPoint("TOPLEFT", 12, -100)
-    frame.scroll:SetSize(420, ROWS * ROW_H)
+    frame.scroll:SetPoint("TOPLEFT", 14, -124)
+    frame.scroll:SetSize(480, ROWS * ROW_H)
     frame.scroll:SetScript("OnVerticalScroll", function(self, offset) FauxScrollFrame_OnVerticalScroll(self, offset, ROW_H, Fill) end)
 
     frame.rows = {}
     for i = 1, ROWS do
         local r = CreateFrame("Frame", nil, frame)
-        r:SetSize(420, ROW_H)
-        r:SetPoint("TOPLEFT", 16, -100 - (i - 1) * ROW_H)
+        r:SetSize(480, ROW_H)
+        r:SetPoint("TOPLEFT", 18, -124 - (i - 1) * ROW_H)
         r.check = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate")
         r.check:SetSize(22, 22) r.check:SetPoint("LEFT", 0, 0)
         r.check:SetScript("OnClick", function(self)
@@ -164,10 +164,10 @@ local function Build()
         r.name:SetWidth(190) r.name:SetJustifyH("LEFT") r.name:SetWordWrap(false)
         r.a = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         r.a:SetPoint("LEFT", r.name, "RIGHT", 4, 0)
-        r.a:SetWidth(100) r.a:SetJustifyH("LEFT")
+        r.a:SetWidth(110) r.a:SetJustifyH("LEFT")
         r.b = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         r.b:SetPoint("LEFT", r.a, "RIGHT", 4, 0)
-        r.b:SetWidth(110) r.b:SetJustifyH("RIGHT")
+        r.b:SetWidth(120) r.b:SetJustifyH("RIGHT")
         -- session rows: hover for what was gathered
         r:EnableMouse(true)
         r:SetScript("OnEnter", function(self)
@@ -192,8 +192,8 @@ local function Build()
         frame.rows[i] = r
     end
     frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-    frame.empty:SetPoint("TOPLEFT", 20, -108)
-    frame.empty:SetWidth(420) frame.empty:SetJustifyH("LEFT")
+    frame.empty:SetPoint("TOPLEFT", 22, -134)
+    frame.empty:SetWidth(480) frame.empty:SetJustifyH("LEFT")
 
     frame.btnA = Button(frame, "", 110, function()
         if tab == "sessions" then

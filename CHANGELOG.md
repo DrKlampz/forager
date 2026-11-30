@@ -1,3 +1,9 @@
+## v0.1.8
+
+- New: a button in the corner of the world map: click shows or hides the gathering nodes, right-click shows or hides the zone guide box
+- New: option to show or hide the zone guide box at the bottom left of the world map
+- Changed: the node list window is roomier, so its text no longer crowds
+
 ## v0.1.7
 
 - New: the issue window (/issues) has a "Copy for Discord" button: it puts the issues in a message ready to paste into a Discord DM (add-ons cannot reach Discord themselves). Routine records such as a throttled auction house or a sound that played are filed under Notes, not counted as issues

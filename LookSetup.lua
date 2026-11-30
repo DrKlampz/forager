@@ -16,6 +16,7 @@ local function Options()
         { id = "maps", title = "Pins", open = true, rows = {
             L.Koff("Pins on the world map", db, "worldMap", redraw),
             L.Koff("Pins on the minimap", db, "minimapPins", redraw),
+            L.Koff("Zone guide box at the bottom left of the world map", db, "zoneInfo"),
             L.Slider("World map icon size", db, "pinSize", 4, 40, 1, "%d", redraw),
             L.Slider("Minimap icon size", db, "miniPinSize", 4, 40, 1, "%d", redraw),
             L.Koff("Show icons when zoomed out to a continent or the world", db, "pinsFar", redraw),
