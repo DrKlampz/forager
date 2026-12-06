@@ -1,3 +1,7 @@
+## v0.1.9
+
+- New: 24 more corner pieces to choose from under Options and looks > Artwork > Corner pieces: Chinese fret, cloud and wave, Celtic knots, scrollwork, flourishes and geometric styles
+
 ## v0.1.8
 
 - New: a button in the corner of the world map: click shows or hides the gathering nodes, right-click shows or hides the zone guide box
