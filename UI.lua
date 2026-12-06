@@ -275,6 +275,13 @@ local function MakeMinimap()
     btn:SetScript("OnClick", function(_, b)
         GameTooltip:Hide()
         if IsAltKeyDown and IsAltKeyDown() and N.WinLook then N.WinLook.Toggle() return end
+        if IsShiftKeyDown and IsShiftKeyDown() and b == "RightButton" then
+            N.db.minimapPins = not N.db.minimapPins
+            N.Print("Minimap pins " .. (N.db.minimapPins and "shown." or "hidden."))
+            N.Fire("nodesChanged")
+            if N.Pins and N.Pins.UpdateTracker then pcall(N.Pins.UpdateTracker) end
+            return
+        end
         if IsShiftKeyDown and IsShiftKeyDown() then
             if N.Session.Current() then N.Session.End() else N.Session.Start() end
             N.Print(N.Session.Current() and "Session started." or "Session ended.")
@@ -295,6 +302,7 @@ local function MakeMinimap()
         GameTooltip:AddLine("|cff7fd06fForager|r  " .. total .. " nodes known")
         GameTooltip:AddLine("Left-click: window", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Right-click: pins on or off", 0.9, 0.9, 0.9)
+        GameTooltip:AddLine("Shift+right-click: minimap pins only on or off", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Alt-click: options and looks", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Shift-click: start or end a session", 0.9, 0.9, 0.9)
         GameTooltip:AddLine("Drag: move this button", 0.6, 0.6, 0.6)

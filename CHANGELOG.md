@@ -1,5 +1,6 @@
 ## v0.1.9
 
+- New: Shift+right-click the minimap button to turn just the minimap pins on or off (right-click still toggles all pins)
 - New: 24 more corner pieces to choose from under Options and looks > Artwork > Corner pieces: Chinese fret, cloud and wave, Celtic knots, scrollwork, flourishes and geometric styles
 
 ## v0.1.8
