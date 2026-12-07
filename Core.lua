@@ -18,6 +18,7 @@ N.DEFAULTS = {
     scan = true,             -- read the game's own herb and ore dots to learn nodes
     pinSize = 14,            -- icon size on the world map
     miniPinSize = 14,        -- icon size on the minimap
+    coverYards = 15,         -- a minimap pin hides when Find Minerals/Herbs shows a node within this many yards of it
     pinsFar = false,         -- icons on the world map when zoomed out to a continent or the world
     maxSpawn = 350,          -- most ForeverDB spawn points drawn on the world map at once
     showClassic = true,      -- also show Classic spawn points that nobody has seen in Forever

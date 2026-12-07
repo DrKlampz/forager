@@ -1,5 +1,6 @@
 ## v0.1.9
 
+- Minimap pins now hide when Find Minerals / Find Herbs shows a real node near them (15 yards, up from 10; change it under Options and looks > Pins). Minimap icon size goes up to 60
 - New: Shift+right-click the minimap button to turn just the minimap pins on or off (right-click still toggles all pins)
 - New: 24 more corner pieces to choose from under Options and looks > Artwork > Corner pieces: Chinese fret, cloud and wave, Celtic knots, scrollwork, flourishes and geometric styles
 

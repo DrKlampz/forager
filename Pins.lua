@@ -106,7 +106,7 @@ end
 
 -- A real node already sitting on a pin (a dot from Find Minerals or Find Herbs, found by the minimap scan) makes the pin
 -- pointless, so it is hidden while that node is there. Rebuilt after every sweep; true when the set changed.
-local COVER_YARDS = 10
+local function coverYards() return tonumber(N.db.coverYards) or 15 end
 local covered = {}
 function Pins.UpdateCovered()
     local new, changed = {}, false
@@ -115,7 +115,7 @@ function Pins.UpdateCovered()
         local list = N.Spawns.PinList(mapID)
         for _, n in ipairs(list or {}) do
             for _, d in ipairs(Scan.dots) do
-                if math.abs(d.x - n.x) < 0.02 and math.abs(d.y - n.y) < 0.02 and N.Yards(mapID, d.x, d.y, n.x, n.y) <= COVER_YARDS then
+                if math.abs(d.x - n.x) < 0.05 and math.abs(d.y - n.y) < 0.05 and N.Yards(mapID, d.x, d.y, n.x, n.y) <= coverYards() then
                     new[n] = true
                     break
                 end
