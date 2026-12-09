@@ -143,6 +143,37 @@ function N.ZoneDebug()
         tostring(id), tostring(name), tostring(name and Z[name] ~= nil), tostring(N.db and N.db.zoneInfo), tostring(WorldMapFrame and WorldMapFrame:IsShown())))
 end
 
+
+-- colour-code the comma lists in the zone box, one shade per item
+local ITEM_COL = {
+    -- herbs by tier (pale green for starter herbs up to violet for the rare ones)
+    Peacebloom = "a8e08a", Silverleaf = "a8e08a", Earthroot = "a8e08a", Mageroyal = "8fd870", Briarthorn = "8fd870",
+    Stranglekelp = "7fe0a8", Bruiseweed = "6cd060", ["Wild Steelbloom"] = "6cd060", ["Grave Moss"] = "5cc860", Kingsblood = "5cc860",
+    Liferoot = "4cc070", Fadeleaf = "4cc070", Goldthorn = "40d890", ["Khadgar's Whisker"] = "40d890", Wintersbite = "50e0c0",
+    Firebloom = "ff9a5a", ["Purple Lotus"] = "c090ff", Sungrass = "ffd060", ["Ghost Mushroom"] = "d0e8ff", Gromsblood = "70c850",
+    ["Golden Sansam"] = "ffc040", Dreamfoil = "60e0d8", ["Mountain Silversage"] = "c8e0ff", Plaguebloom = "a0d040", Icecap = "80d0ff",
+    ["Black Lotus"] = "c060ff", Blindweed = "90e090", ["Arthas' Tears"] = "d8f0d0", Sorrowmoss = "a090d0",
+    -- ores by metal
+    ["Copper"] = "d98040", Tin = "b8c4d0", Silver = "f0f4ff", Iron = "9a9aa8", Gold = "ffd040", Mithril = "70b8ff", Thorium = "58e0a0",
+    ["Truesilver"] = "e0f0ff", ["Dark Iron"] = "c0503c", ["Rich Thorium"] = "40f0b0", ["Small Obsidian"] = "9060c0", ["Large Obsidian"] = "9060c0",
+    -- leather by weight
+    ["Ruined Leather"] = "b09060", ["Light Leather"] = "d8c090", ["Medium Leather"] = "d0a060", ["Heavy Leather"] = "c08040",
+    ["Thick Leather"] = "b06a30", ["Rugged Leather"] = "a05a28",
+}
+local CYCLE = { "7fd0f0", "9fe0c0", "f0d890", "d0b0f0" }
+function N.ColourList(str, default)
+    if not str or str == "" then return str end
+    local out, i = {}, 0
+    for item in (str .. ","):gmatch("%s*(.-)%s*,") do
+        if item ~= "" then
+            i = i + 1
+            local c = ITEM_COL[item] or default or CYCLE[(i - 1) % #CYCLE + 1]
+            out[#out + 1] = "|cff" .. c .. item .. "|r"
+        end
+    end
+    return table.concat(out, ", ")
+end
+
 local function refresh()
     if not N.db or not N.db.zoneInfo then if box then box:Hide() end return end
     build()
@@ -156,9 +187,9 @@ local function refresh()
     box.title:SetText(guide and ("%s  |cff9a9aa0(level %d-%d)|r"):format(name, guide[1], guide[2]) or name)
     local lines = {}
     if guide then
-        lines[#lines + 1] = "|cff6cc060Herbs:|r " .. guide[3]
-        lines[#lines + 1] = "|cffb4b4c0Ores:|r " .. guide[4]
-        lines[#lines + 1] = "|cffd0a060Leather:|r " .. N.LeatherFor(guide[1], guide[2])
+        lines[#lines + 1] = "|cff6cc060Herbs:|r " .. N.ColourList(guide[3], "6cc060")
+        lines[#lines + 1] = "|cffb4b4c0Ores:|r " .. N.ColourList(guide[4], "b4b4c0")
+        lines[#lines + 1] = "|cffd0a060Leather:|r " .. N.ColourList(N.LeatherFor(guide[1], guide[2]), "d0a060")
     end
     if learned then lines[#lines + 1] = ("|cffffd140Learned here (%d):|r %s"):format(count, learned) end
     box.body:SetText(table.concat(lines, "\n"))
