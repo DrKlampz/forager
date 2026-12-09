@@ -1,3 +1,7 @@
+## v0.1.11
+
+- Changed: in the zone box on the map, herbs and ores are now coloured by how hard they are to harvest against your own Herbalism or Mining skill (red too hard, orange, yellow, green, grey too easy), with the skill needed after each name. With no profession, they are coloured by how late in the skill range they sit
+
 ## v0.1.10
 
 - New: the herbs, ores and leather in the zone box on the world map are colour-coded item by item
