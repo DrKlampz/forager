@@ -1,3 +1,7 @@
+## v0.1.10
+
+- New: the herbs, ores and leather in the zone box on the world map are colour-coded item by item
+
 ## v0.1.9
 
 - Fixed: typing a color code in the color picker's box and pressing Apply gave an error on this client; it now sets the color
