@@ -15,6 +15,7 @@ IssueLog.lua
 Core.lua
 Data.lua
 Look.lua
+Changelog.lua
 LookSetup.lua
 Spawns_Data.lua
 Spawns.lua
