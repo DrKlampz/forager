@@ -174,6 +174,48 @@ function N.ColourList(str, default)
     return table.concat(out, ", ")
 end
 
+
+-- harvesting difficulty: the skill each herb and ore needs, coloured against your own skill the way the game colours skill-ups
+local NEED = {
+    Peacebloom = 1, Silverleaf = 1, Earthroot = 15, Mageroyal = 50, Briarthorn = 70, Stranglekelp = 85, Bruiseweed = 100,
+    ["Wild Steelbloom"] = 115, ["Grave Moss"] = 120, Kingsblood = 125, Liferoot = 150, Fadeleaf = 160, Goldthorn = 170,
+    ["Khadgar's Whisker"] = 185, Wintersbite = 195, Firebloom = 205, ["Purple Lotus"] = 210, ["Arthas' Tears"] = 220,
+    Sungrass = 230, Blindweed = 235, ["Ghost Mushroom"] = 245, Gromsblood = 250, ["Golden Sansam"] = 260, Dreamfoil = 270,
+    ["Mountain Silversage"] = 280, Plaguebloom = 285, Icecap = 290, ["Black Lotus"] = 300,
+    Copper = 1, Tin = 65, Incendicite = 65, Silver = 75, ["Lesser Bloodstone"] = 75, Iron = 125, Indurium = 150, Gold = 155,
+    Mithril = 175, Truesilver = 230, ["Dark Iron"] = 230, Thorium = 245,
+}
+local function mySkill(name)
+    if GetNumSkillLines and GetSkillLineInfo then
+        for i = 1, GetNumSkillLines() do
+            local n, header, _, rank = GetSkillLineInfo(i)
+            if n == name and not header then return rank end
+        end
+    end
+end
+local function diffColour(need, have)
+    if need > have then return "ff4040" end      -- red: you cannot take it yet
+    local over = have - need
+    if over < 25 then return "ff8000" end        -- orange: a skill-up every time
+    if over < 50 then return "ffe020" end        -- yellow: a good chance
+    if over < 75 then return "50d050" end        -- green: a small chance
+    return "9a9a9a"                              -- grey: too easy to teach you anything
+end
+-- colours a comma list of herbs or ores by how hard they are for you; returns the text and whether your skill was found
+function N.DifficultyList(str, skillName, neutral)
+    local have = mySkill(skillName)
+    if not str or str == "" then return str, have ~= nil end
+    local out = {}
+    for item in (str .. ","):gmatch("%s*(.-)%s*,") do
+        if item ~= "" then
+            local need = NEED[item]
+            local c = (have and need) and diffColour(need, have) or neutral
+            out[#out + 1] = "|cff" .. c .. item .. "|r" .. ((have and need and need > 1) and (" |cff9a9aa0" .. need .. "|r") or "")
+        end
+    end
+    return table.concat(out, ", "), have ~= nil
+end
+
 local function refresh()
     if not N.db or not N.db.zoneInfo then if box then box:Hide() end return end
     build()
@@ -187,9 +229,14 @@ local function refresh()
     box.title:SetText(guide and ("%s  |cff9a9aa0(level %d-%d)|r"):format(name, guide[1], guide[2]) or name)
     local lines = {}
     if guide then
-        lines[#lines + 1] = "|cff6cc060Herbs:|r " .. N.ColourList(guide[3], "6cc060")
-        lines[#lines + 1] = "|cffb4b4c0Ores:|r " .. N.ColourList(guide[4], "b4b4c0")
+        local herbs, hKnown = N.DifficultyList(guide[3], "Herbalism", "6cc060")
+        local ores, mKnown = N.DifficultyList(guide[4], "Mining", "b4b4c0")
+        lines[#lines + 1] = "|cff6cc060Herbs:|r " .. herbs
+        lines[#lines + 1] = "|cffb4b4c0Ores:|r " .. ores
         lines[#lines + 1] = "|cffd0a060Leather:|r " .. N.ColourList(N.LeatherFor(guide[1], guide[2]), "d0a060")
+        if hKnown or mKnown then
+            lines[#lines + 1] = "|cff9a9aa0Skill needed shown after each name. |cffff4040too hard|r |cffff8000orange|r |cffffe020yellow|r |cff50d050green|r |cff9a9aa0grey = too easy|r"
+        end
     end
     if learned then lines[#lines + 1] = ("|cffffd140Learned here (%d):|r %s"):format(count, learned) end
     box.body:SetText(table.concat(lines, "\n"))
