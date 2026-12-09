@@ -186,10 +186,22 @@ local NEED = {
     Mithril = 175, Truesilver = 230, ["Dark Iron"] = 230, Thorium = 245,
 }
 local function mySkill(name)
+    -- the older skill list first, then the newer profession calls, since this client may only have one of them
     if GetNumSkillLines and GetSkillLineInfo then
         for i = 1, GetNumSkillLines() do
             local n, header, _, rank = GetSkillLineInfo(i)
             if n == name and not header then return rank end
+        end
+    end
+    if GetProfessions and GetProfessionInfo then
+        local ok, a, b = pcall(GetProfessions)
+        if ok then
+            for _, idx in ipairs({ a, b }) do
+                if idx then
+                    local pn, _, rank = GetProfessionInfo(idx)
+                    if pn == name then return rank end
+                end
+            end
         end
     end
 end
@@ -201,7 +213,12 @@ local function diffColour(need, have)
     if over < 75 then return "50d050" end        -- green: a small chance
     return "9a9a9a"                              -- grey: too easy to teach you anything
 end
--- colours a comma list of herbs or ores by how hard they are for you; returns the text and whether your skill was found
+-- with no skill to compare against, colour by how deep into the skill range the node sits (green = early, red = late)
+local function rangeColour(need)
+    if need < 75 then return "50d050" elseif need < 150 then return "c8e030" elseif need < 225 then return "ffa020" end
+    return "ff5040"
+end
+-- colours a comma list of herbs or ores by how hard they are; returns the text and whether your own skill was found
 function N.DifficultyList(str, skillName, neutral)
     local have = mySkill(skillName)
     if not str or str == "" then return str, have ~= nil end
@@ -209,8 +226,9 @@ function N.DifficultyList(str, skillName, neutral)
     for item in (str .. ","):gmatch("%s*(.-)%s*,") do
         if item ~= "" then
             local need = NEED[item]
-            local c = (have and need) and diffColour(need, have) or neutral
-            out[#out + 1] = "|cff" .. c .. item .. "|r" .. ((have and need and need > 1) and (" |cff9a9aa0" .. need .. "|r") or "")
+            local c = neutral
+            if need then c = have and diffColour(need, have) or rangeColour(need) end
+            out[#out + 1] = "|cff" .. c .. item .. "|r" .. ((need and need > 1) and (" |cff9a9aa0" .. need .. "|r") or "")
         end
     end
     return table.concat(out, ", "), have ~= nil
@@ -235,7 +253,9 @@ local function refresh()
         lines[#lines + 1] = "|cffb4b4c0Ores:|r " .. ores
         lines[#lines + 1] = "|cffd0a060Leather:|r " .. N.ColourList(N.LeatherFor(guide[1], guide[2]), "d0a060")
         if hKnown or mKnown then
-            lines[#lines + 1] = "|cff9a9aa0Skill needed shown after each name. |cffff4040too hard|r |cffff8000orange|r |cffffe020yellow|r |cff50d050green|r |cff9a9aa0grey = too easy|r"
+            lines[#lines + 1] = "|cff9a9aa0Skill needed after each name. Against your skill: |cffff4040too hard|r |cffff8000orange|r |cffffe020yellow|r |cff50d050green|r |cff9a9aa0grey = too easy|r"
+        else
+            lines[#lines + 1] = "|cff9a9aa0Skill needed after each name. No Herbalism or Mining found, so: |cff50d050early|r |cffc8e030mid|r |cffffa020late|r |cffff5040end game|r"
         end
     end
     if learned then lines[#lines + 1] = ("|cffffd140Learned here (%d):|r %s"):format(count, learned) end
