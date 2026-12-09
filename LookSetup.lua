@@ -45,7 +45,6 @@ end
 N.WinLook.Setup({
     options = Options,
     title = "Forager",
-    syncDefault = false,
     media = "Interface\\AddOns\\Forager\\Media\\",
     db = function() return ForagerDB end,
     windows = {
