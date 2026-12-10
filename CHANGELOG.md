@@ -1,3 +1,11 @@
+## v0.1.12
+
+- New: one welcome window and one What's new window for all of the add-ons (type /myaddons or /whatsnew to open them again), and a one-window health overview in the issue log
+- New: every window now wears your faction's look out of the box (red for Horde, blue for Alliance, with the faction crest) with the plain X close button, and window looks are synced between windows by default
+- New: much more artwork to pick from under Options and looks > Artwork: crests, dividers, banners and edge borders in fret, cloud, Celtic, scroll, flourish, geometric and circuit-board styles
+- New: Options and looks sliders for extra window width and height (windows are a little roomier by default), and for how far the edge ornaments stop short of the corner pieces; they fade out toward their ends
+- Fixed: windows no longer show through each other, the divider under the title no longer cuts through the controls below it, long option labels no longer run into the next row, and the docked Options and Look tabs no longer sit on the title banner
+
 ## v0.1.11
 
 - Changed: in the zone box on the map, herbs and ores are now coloured by how hard they are to harvest against your own Herbalism or Mining skill (red too hard, orange, yellow, green, grey too easy), with the skill needed after each name. With no profession, they are coloured by how late in the skill range they sit
