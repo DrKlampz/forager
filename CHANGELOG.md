@@ -1,10 +1,10 @@
-## v0.1.13
-
-- New: Update check: each addon now tells you in chat, once, when a newer version is out. Players running it share their version with guildmates and group members, and anyone with an older copy is told. Nothing is sent to any website.
-
 ## v0.1.14
 
 - Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 17): about 2,700 more Classic spawn points and many more points that players saw in WoW Forever, and two more zones.
+
+## v0.1.13
+
+- New: Update check: each addon now tells you in chat, once, when a newer version is out. Players running it share their version with guildmates and group members, and anyone with an older copy is told. Nothing is sent to any website.
 
 ## v0.1.12
 
