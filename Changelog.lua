@@ -2,6 +2,7 @@
 local C = _G.AddonChangelog or {}
 _G.AddonChangelog = C
 C["Forager"] = {
+    { v = "0.1.15", "Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 19); adds the ooze covered veins (Silver, Gold, Truesilver, Thorium and Rich Thorium)." },
     { v = "0.1.14", "Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 17): about 2,700 more Classic spawn points and many more points that players saw in WoW Forever, and two more zones." },
     { v = "0.1.13", "New: Update check: each addon now tells you in chat, once, when a newer version is out. Players running it share their version with guildmates and group members, and anyone with an older copy is told. Nothing is sent to any website." },
     { v = "0.1.12", "New: one welcome window and one What's new window for all of the add-ons (type /myaddons or /whatsnew to open them again), and a one-window health overview in the issue log", "New: every window now wears your faction's look out of the box (red for Horde, blue for Alliance, with the faction crest) with the plain X close button, and window looks are synced between windows by default", "New: much more artwork to pick from under Options and looks > Artwork: crests, dividers, banners and edge borders in fret, cloud, Celtic, scroll, flourish, geometric and circuit-board styles", "New: Options and looks sliders for extra window width and height (windows are a little roomier by default), and for how far the edge ornaments stop short of the corner pieces; they fade out toward their ends", "Fixed: windows no longer show through each other, the divider under the title no longer cuts through the controls below it, long option labels no longer run into the next row, and the docked Options and Look tabs no longer sit on the title banner" },
@@ -13,5 +14,4 @@ C["Forager"] = {
     { v = "0.1.6", "Changed: the Look options window is roomier, so the controls no longer crowd each other" },
     { v = "0.1.5", "New: crests for the window watermark. Pick one from the watermark/emblem list in the Look options: the Horde and Alliance crests, the Alliance lion, Kirin Tor, a Horde symbol, and a crest for every race (Human, Dwarf, Night Elf, Gnome, Draenei, Worgen, Orc, Troll, Tauren, Forsaken, Blood Elf, Goblin, Pandaren). The race and faction crests always show in their own colors" },
     { v = "0.1.4", "Now published on CurseForge as well as Wago and GitHub. No changes to the add-on itself" },
-    { v = "0.1.3", "Publishing fix: the Wago upload now finds its key, so this version reaches Wago. No changes to the add-on itself" },
 }

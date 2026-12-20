@@ -1,3 +1,7 @@
+## v0.1.15
+
+- Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 19); adds the ooze covered veins (Silver, Gold, Truesilver, Thorium and Rich Thorium).
+
 ## v0.1.14
 
 - Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 17): about 2,700 more Classic spawn points and many more points that players saw in WoW Forever, and two more zones.
