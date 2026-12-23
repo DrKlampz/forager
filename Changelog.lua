@@ -2,6 +2,7 @@
 local C = _G.AddonChangelog or {}
 _G.AddonChangelog = C
 C["Forager"] = {
+    { v = "0.1.16", "Fixed: characters with two-part names (like Dr Flamel) are now handled in the update check, so you are never mistaken for someone else, and the issue report's Discord text shows your whole name.", "Fixed: party and raid members with two-part names are now recognized, so their minimap tooltip is not mistaken for a gathering node." },
     { v = "0.1.15", "Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 19); adds the ooze covered veins (Silver, Gold, Truesilver, Thorium and Rich Thorium)." },
     { v = "0.1.14", "Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 17): about 2,700 more Classic spawn points and many more points that players saw in WoW Forever, and two more zones." },
     { v = "0.1.13", "New: Update check: each addon now tells you in chat, once, when a newer version is out. Players running it share their version with guildmates and group members, and anyone with an older copy is told. Nothing is sent to any website." },
@@ -13,5 +14,4 @@ C["Forager"] = {
     { v = "0.1.7", "New: the issue window (/issues) has a \"Copy for Discord\" button: it puts the issues in a message ready to paste into a Discord DM (add-ons cannot reach Discord themselves). Routine records such as a throttled auction house or a sound that played are filed under Notes, not counted as issues" },
     { v = "0.1.6", "Changed: the Look options window is roomier, so the controls no longer crowd each other" },
     { v = "0.1.5", "New: crests for the window watermark. Pick one from the watermark/emblem list in the Look options: the Horde and Alliance crests, the Alliance lion, Kirin Tor, a Horde symbol, and a crest for every race (Human, Dwarf, Night Elf, Gnome, Draenei, Worgen, Orc, Troll, Tauren, Forsaken, Blood Elf, Goblin, Pandaren). The race and faction crests always show in their own colors" },
-    { v = "0.1.4", "Now published on CurseForge as well as Wago and GitHub. No changes to the add-on itself" },
 }

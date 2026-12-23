@@ -213,8 +213,11 @@ local function groupMembers()
     if not UnitName then return members end
     local function add(unit)
         if UnitExists and UnitExists(unit) then
-            local nm = UnitName(unit)
-            if nm and readable(nm) then members[nm] = true end
+            local nm, second = UnitName(unit)
+            if nm and readable(nm) then
+                members[nm] = true
+                if type(second) == "string" and readable(second) and second ~= "" then members[nm .. " " .. second] = true end
+            end
         end
     end
     for i = 1, 4 do add("party" .. i) end

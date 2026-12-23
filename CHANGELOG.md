@@ -1,3 +1,8 @@
+## v0.1.16
+
+- Fixed: characters with two-part names (like Dr Flamel) are now handled in the update check, so you are never mistaken for someone else, and the issue report's Discord text shows your whole name.
+- Fixed: party and raid members with two-part names are now recognized, so their minimap tooltip is not mistaken for a gathering node.
+
 ## v0.1.15
 
 - Updated: herb and ore spawn points refreshed from the latest ForeverDB data (December 19); adds the ooze covered veins (Silver, Gold, Truesilver, Thorium and Rich Thorium).
